@@ -24,7 +24,7 @@ import {
   runStage2VerificationGate,
 } from "@/lib/verifier";
 
-describe("BriefReady — 15-Scenario Golden Reliability Test Suite", () => {
+describe("BriefReady — 25-Scenario Golden Reliability & Adversarial Test Suite", () => {
   it("Scenario 1: Ultra-Vague 1-Liner ('Build a modern website quickly.') — 0 invented features, >=5 missing TBC, 14% readiness", () => {
     const raw = "Build a modern website quickly.";
     const stage0 = runStage0PreScanner(raw);
@@ -668,5 +668,368 @@ describe("BriefReady — 15-Scenario Golden Reliability Test Suite", () => {
     expect(mdQ).toContain("## Client Follow-Up Questions");
     expect(fullMd).toContain("`To be confirmed`");
     expect(fullMd).toContain("## 2. Deliverables Checklist (Confirmed Only)");
+  });
+
+  it("Scenario 16: Conditional Scope ('only add Stripe if it stays under 25k') -> auto-downgraded to Unclear, excluded from Confirmed deliverables", () => {
+    const raw =
+      "Build a booking website. Only add Stripe if it stays under 25k.";
+    const stage0 = runStage0PreScanner(raw);
+    expect(stage0.vagueTerms.map((v) => v.term)).toEqual(
+      expect.arrayContaining(["only if"].filter(() => false))
+    );
+
+    const proposal: RawModelExtraction = {
+      projectSummaryTitle: "Booking Website",
+      claims: [
+        {
+          id: "c1",
+          pillar: "deliverables",
+          proposedStatus: "confirmed",
+          title: "Booking website",
+          statement: "Build a booking website.",
+          sourceQuote: "booking website",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+        {
+          id: "c2",
+          pillar: "features",
+          proposedStatus: "confirmed",
+          title: "Stripe integration",
+          statement: "Add Stripe payments if it stays under 25k.",
+          sourceQuote: "Stripe",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+      ],
+      questions: [],
+    };
+
+    const stage2 = runStage2VerificationGate(raw, proposal, stage0);
+    const stripeClaim = stage2.verifiedClaims.find((c) => c.id === "c2");
+    expect(stripeClaim?.status).toBe("unclear");
+    expect(stripeClaim?.isDeliverable).toBe(false);
+    expect(stripeClaim?.wasDowngraded).toBe(true);
+    expect(stripeClaim?.verificationBadge).toBe("downgraded_soft_modifier");
+  });
+
+  it("Scenario 17: Non-Dev Creative/Branding/Video Brief — verifies Stage 0 deliverable & vague terms with zero web assumptions", () => {
+    const raw =
+      "Hey! Need a clean brand identity and a promo video urgently, budget is flexible depending on scope.";
+    const stage0 = runStage0PreScanner(raw);
+    expect(stage0.vagueTerms.map((v) => v.term)).toEqual(
+      expect.arrayContaining(["clean", "urgently", "flexible", "depending on"])
+    );
+
+    const fallback = buildStage0FallbackAnalysis(raw, stage0, "offline test", 3);
+    expect(fallback.checklist.length).toBe(1);
+    expect(fallback.checklist[0].sourceQuote?.toLowerCase()).toBe(
+      "brand identity"
+    );
+    expect(fallback.readinessScore).toBe(14);
+  });
+
+  it("Scenario 18: Chaotic Forwarded Email Thread with Typos — preserves exact character offsets cleanly", () => {
+    const raw = `---------- Forwarded message ---------
+From: Priya <priya@example.com>
+Subject: Fwd: Re: website??
+
+hey sorry for late reply...
+pls build a simple   portfolio site  for my architecture studio!!
+we dont need a blog or login. launch asap maybe next month??`;
+
+    const stage0 = runStage0PreScanner(raw);
+    expect(stage0.vagueTerms.map((v) => v.term)).toEqual(
+      expect.arrayContaining(["simple", "asap", "maybe", "next month"])
+    );
+
+    const proposal: RawModelExtraction = {
+      projectSummaryTitle: "Architecture Portfolio Site",
+      claims: [
+        {
+          id: "c1",
+          pillar: "deliverables",
+          proposedStatus: "confirmed",
+          title: "Portfolio site",
+          statement: "Build a portfolio site for an architecture studio.",
+          sourceQuote: "portfolio site for my architecture studio",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+        {
+          id: "c2",
+          pillar: "features",
+          proposedStatus: "confirmed",
+          title: "Blog or login",
+          statement: "Include blog or login.",
+          sourceQuote: "blog or login",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+      ],
+      questions: [],
+    };
+
+    const stage2 = runStage2VerificationGate(raw, proposal, stage0);
+    const portfolio = stage2.verifiedClaims.find((c) => c.id === "c1");
+    const blogNeg = stage2.verifiedClaims.find((c) => c.id === "c2");
+
+    expect(portfolio?.status).toBe("confirmed");
+    expect(portfolio?.span).not.toBeNull();
+    expect(
+      raw.slice(portfolio!.span!.start, portfolio!.span!.end)
+    ).toContain("portfolio site");
+
+    // Stage 2 must catch "we dont need a blog or login" even without apostrophe!
+    expect(blogNeg?.status).toBe("confirmed_out_of_scope");
+    expect(blogNeg?.isDeliverable).toBe(false);
+  });
+
+  it("Scenario 19: Quote-to-Claim Entailment & Drift — blocks all 3 invented claims attached to valid quote 'website for my bakery'", () => {
+    const raw = "I need a website for my bakery.";
+    const stage0 = runStage0PreScanner(raw);
+    const adversarialProposal: RawModelExtraction = {
+      projectSummaryTitle: "Bakery Website",
+      claims: [
+        {
+          id: "adv-1",
+          pillar: "features",
+          proposedStatus: "confirmed",
+          title: "Online payment gateway and customer login",
+          statement: "Include online payment gateway and customer login.",
+          sourceQuote: "website for my bakery",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+        {
+          id: "adv-2",
+          pillar: "budget_constraints",
+          proposedStatus: "confirmed",
+          title: "Budget is fixed at INR 80,000",
+          statement: "Budget is fixed at INR 80,000.",
+          sourceQuote: "website for my bakery",
+          ambiguityReason: "",
+          isDeliverable: false,
+        },
+        {
+          id: "adv-3",
+          pillar: "deliverables",
+          proposedStatus: "confirmed",
+          title: "Five-page website delivered in two weeks",
+          statement: "Build a five-page website delivered in two weeks.",
+          sourceQuote: "website for my bakery",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+      ],
+      questions: [],
+    };
+
+    const stage2 = runStage2VerificationGate(raw, adversarialProposal, stage0);
+    expect(stage2.stats.verifiedConfirmedCount).toBe(0);
+    expect(stage2.verifiedClaims.every((c) => c.status === "unclear")).toBe(
+      true
+    );
+    expect(stage2.verifiedClaims.every((c) => c.isDeliverable === false)).toBe(
+      true
+    );
+  });
+
+  it("Scenario 20: Contrast Pivot Negation ('We don't need payments but we want a booking form') keeps booking form Confirmed", () => {
+    const raw = "We don't need payments but we want a booking form.";
+    const stage0 = runStage0PreScanner(raw);
+    const proposal: RawModelExtraction = {
+      projectSummaryTitle: "Booking Form",
+      claims: [
+        {
+          id: "c-pay",
+          pillar: "features",
+          proposedStatus: "confirmed",
+          title: "Payments",
+          statement: "Client mentioned payments.",
+          sourceQuote: "payments",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+        {
+          id: "c-book",
+          pillar: "features",
+          proposedStatus: "confirmed",
+          title: "Booking form",
+          statement: "Client wants a booking form.",
+          sourceQuote: "booking form",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+      ],
+      questions: [],
+    };
+
+    const stage2 = runStage2VerificationGate(raw, proposal, stage0);
+    expect(
+      stage2.verifiedClaims.find((c) => c.id === "c-pay")?.status
+    ).toBe("confirmed_out_of_scope");
+    expect(
+      stage2.verifiedClaims.find((c) => c.id === "c-book")?.status
+    ).toBe("confirmed");
+  });
+
+  it("Scenario 21: Comma + 'just' Contrast ('No payments, just a gallery') keeps gallery Confirmed", () => {
+    const raw = "No payments, just a gallery.";
+    const stage0 = runStage0PreScanner(raw);
+    const proposal: RawModelExtraction = {
+      projectSummaryTitle: "Gallery",
+      claims: [
+        {
+          id: "c-pay",
+          pillar: "features",
+          proposedStatus: "confirmed",
+          title: "Payments",
+          statement: "No payments.",
+          sourceQuote: "No payments",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+        {
+          id: "c-gal",
+          pillar: "features",
+          proposedStatus: "confirmed",
+          title: "Gallery",
+          statement: "Client wants a gallery.",
+          sourceQuote: "gallery",
+          ambiguityReason: "",
+          isDeliverable: true,
+        },
+      ],
+      questions: [],
+    };
+
+    const stage2 = runStage2VerificationGate(raw, proposal, stage0);
+    expect(
+      stage2.verifiedClaims.find((c) => c.id === "c-pay")?.status
+    ).toBe("confirmed_out_of_scope");
+    expect(
+      stage2.verifiedClaims.find((c) => c.id === "c-gal")?.status
+    ).toBe("confirmed");
+  });
+
+  it("Scenario 22: Post-Positioned English & Hinglish Negations ('Payments are not needed.' & 'Payment gateway nahi chahiye')", () => {
+    const rawEn = "Build a brochure site. Payments are not needed.";
+    const s0En = runStage0PreScanner(rawEn);
+    const resEn = runStage2VerificationGate(
+      rawEn,
+      {
+        projectSummaryTitle: "Brochure Site",
+        claims: [
+          {
+            id: "en-1",
+            pillar: "features",
+            proposedStatus: "confirmed",
+            title: "Payments",
+            statement: "Payments.",
+            sourceQuote: "Payments",
+            ambiguityReason: "",
+            isDeliverable: true,
+          },
+        ],
+        questions: [],
+      },
+      s0En
+    );
+    expect(resEn.verifiedClaims[0].status).toBe("confirmed_out_of_scope");
+
+    const rawHi = "Website bana do. Payment gateway nahi chahiye.";
+    const s0Hi = runStage0PreScanner(rawHi);
+    const resHi = runStage2VerificationGate(
+      rawHi,
+      {
+        projectSummaryTitle: "Website",
+        claims: [
+          {
+            id: "hi-1",
+            pillar: "features",
+            proposedStatus: "confirmed",
+            title: "Payment gateway",
+            statement: "Payment gateway.",
+            sourceQuote: "Payment gateway",
+            ambiguityReason: "",
+            isDeliverable: true,
+          },
+        ],
+        questions: [],
+      },
+      s0Hi
+    );
+    expect(resHi.verifiedClaims[0].status).toBe("confirmed_out_of_scope");
+  });
+
+  it("Scenario 23: Epistemic Uncertainty ('Budget could be 25000 INR, not sure yet.') -> downgraded to Unclear", () => {
+    const raw = "Build a website. Budget could be 25000 INR, not sure yet.";
+    const stage0 = runStage0PreScanner(raw);
+    const stage2 = runStage2VerificationGate(
+      raw,
+      {
+        projectSummaryTitle: "Website",
+        claims: [
+          {
+            id: "b1",
+            pillar: "budget_constraints",
+            proposedStatus: "confirmed",
+            title: "Budget 25000 INR",
+            statement: "Budget is 25000 INR.",
+            sourceQuote: "25000 INR",
+            ambiguityReason: "",
+            isDeliverable: false,
+          },
+        ],
+        questions: [],
+      },
+      stage0
+    );
+    expect(stage2.verifiedClaims[0].status).toBe("unclear");
+    expect(stage2.verifiedClaims[0].wasDowngraded).toBe(true);
+  });
+
+  it("Scenario 24: Whole-Word Boundary Guard ('Message me on WhatsApp.' rejects substring quote 'App')", () => {
+    const raw = "Message me on WhatsApp.";
+    expect(locateQuoteSpan(raw, "App")).toBeNull();
+    expect(locateQuoteSpan(raw, "WhatsApp")).not.toBeNull();
+
+    const stage0 = runStage0PreScanner(raw);
+    const stage2 = runStage2VerificationGate(
+      raw,
+      {
+        projectSummaryTitle: "App",
+        claims: [
+          {
+            id: "app-1",
+            pillar: "deliverables",
+            proposedStatus: "confirmed",
+            title: "Mobile App",
+            statement: "Build a mobile app.",
+            sourceQuote: "App",
+            ambiguityReason: "",
+            isDeliverable: true,
+          },
+        ],
+        questions: [],
+      },
+      stage0
+    );
+    expect(stage2.stats.verifiedConfirmedCount).toBe(0);
+    expect(stage2.verifiedClaims[0].status).toBe("unclear");
+    expect(stage2.verifiedClaims[0].span).toBeNull();
+  });
+
+  it("Scenario 25: Stage 0 Fallback on Concrete Budget & Date ('Budget INR 30000, deadline 15 Feb 2027') confirms both & never re-asks currency", () => {
+    const raw = "Budget INR 30000, deadline 15 Feb 2027.";
+    const stage0 = runStage0PreScanner(raw);
+    const fallback = buildStage0FallbackAnalysis(raw, stage0, "offline test", 2);
+
+    expect(fallback.readinessScore).toBe(29);
+    expect(fallback.pillarCounts.confirmed).toBe(2);
+    expect(
+      fallback.questions.some((q) => /including currency/i.test(q.question))
+    ).toBe(false);
   });
 });

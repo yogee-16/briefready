@@ -445,6 +445,27 @@ export const AMBIGUITY_LEXICON: VagueLexiconEntry[] = [
     suggestedQuestion:
       "Even if flexible, what ideal range or boundary should we plan around?",
   },
+  {
+    term: "only if",
+    category: "hedged_scope",
+    reason: "Conditional requirement dependent on an unresolved cost, time, or technical constraint.",
+    suggestedQuestion:
+      'For conditional items marked "only if", should we quote them as a separate optional add-on?',
+  },
+  {
+    term: "if budget allows",
+    category: "hedged_scope",
+    reason: "Conditional scope item that cannot be locked until budget and estimate align.",
+    suggestedQuestion:
+      'Should features marked "if budget allows" be quoted separately as Phase 2 add-ons?',
+  },
+  {
+    term: "depending on",
+    category: "hedged_scope",
+    reason: "Conditional dependency leaving final scope undecided.",
+    suggestedQuestion:
+      "What criteria will decide the conditional items so we can lock v1 scope?",
+  },
 
   // 5. Open-Ended Catch-All Scope Traps (9)
   {

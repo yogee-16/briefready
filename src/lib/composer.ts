@@ -258,7 +258,11 @@ function buildBriefFields(pillars: PillarAudit[]): EditableBriefField[] {
     const unclearClaims = audit.claims.filter((c) => c.status === "unclear");
 
     if (confirmedClaims.length > 0) {
-      const value = confirmedClaims.map((c) => c.statement).join(" ");
+      // Anchor Confirmed brief fields directly to the client's verified verbatim wording
+      // so no ungrounded paraphrase can silently enter the brief.
+      const value = confirmedClaims
+        .map((c) => `"${c.sourceQuote}"`)
+        .join(" · ");
       const caveat =
         unclearClaims.length > 0
           ? `Also mentioned vaguely: ${unclearClaims
@@ -315,7 +319,7 @@ function buildDeliverablesChecklist(
 
   const items: DeliverableChecklistItem[] = confirmedDeliverables.map((c) => ({
     id: `chk-${c.id}`,
-    text: c.title,
+    text: c.sourceQuote,
     sourceQuote: c.sourceQuote,
     checked: false,
     isConfirmed: true,
@@ -409,7 +413,13 @@ function buildClientQuestions(
       unresolved.pillar === "budget_constraints" &&
       unclearQuotes.length > 0
     ) {
-      question = `Could you confirm your exact budget cap (including currency) for ${unclearQuotes[0]}?`;
+      const rawQuote = unresolved.claims[0]?.sourceQuote ?? "";
+      const hasCurrencyAlready = /(?:₹|\$|€|£|\b(?:inr|usd|eur|gbp|rs\.?|rupees|dollars)\b)/i.test(
+        rawQuote
+      );
+      question = hasCurrencyAlready
+        ? `Could you confirm whether ${unclearQuotes[0]} is a hard maximum budget cap or a flexible estimate?`
+        : `Could you confirm your exact budget cap (including currency) for ${unclearQuotes[0]}?`;
     }
 
     if (overlapsOutOfScope(question, outOfScope)) {
@@ -582,8 +592,9 @@ export function buildStage0FallbackAnalysis(
   let claimSeq = 1;
 
   // 1. Ultra-conservative deliverable detection ONLY for explicit noun phrases present verbatim
+  // Covers web/app engineering AND creative/design/video freelance verticals
   const deliverableMatch = rawText.match(
-    /\b(?:landing\s+page|website|web\s+app|mobile\s+app|android\s+(?:mobile\s+)?app|ios\s+(?:mobile\s+)?app|e-?commerce\s+store|portfolio\s+site|dashboard|brand\s+identity|logo)\b/i
+    /\b(?:landing\s+page|website|web\s+app|mobile\s+app|android\s+(?:mobile\s+)?app|ios\s+(?:mobile\s+)?app|e-?commerce\s+store|portfolio\s+site|dashboard|brand\s+identity|pitch\s+deck|promo\s+video|video\s+edit(?:ing)?|social\s+media\s+kit|packaging\s+design|figma\s+prototype|brochure|logo)\b/i
   );
   if (deliverableMatch) {
     const loc = locateQuoteSpan(rawText, deliverableMatch[0]);
@@ -633,37 +644,70 @@ export function buildStage0FallbackAnalysis(
     }
   }
 
-  // 3. Soft timeline vague terms or date cues -> Unclear Timeline
+  // 3. Timeline cues: concrete calendar date with NO soft modifier -> Confirmed; otherwise Unclear
   const softTimelineHit = stage0.vagueTerms.find(
     (v) => v.category === "soft_timeline"
   );
   const dateCue = stage0.cues.find((c) => c.kind === "date_cue");
   if (softTimelineHit || dateCue) {
     const target = dateCue ?? softTimelineHit!;
-    const hasSoft = Boolean(softTimelineHit) || /\bif\s+possible\b/i.test(rawText);
-    claims.push({
-      id: `s0-claim-${claimSeq++}`,
-      pillar: "timeline",
-      status: "unclear",
-      originalProposedStatus: "unclear",
-      title: `Tentative timeline: "${target.matchedText}"`,
-      statement: `Client mentioned "${target.matchedText}" without a confirmed hard deadline.`,
-      sourceQuote: target.matchedText,
-      matchedText: target.matchedText,
-      span: { start: target.start, end: target.end },
-      ambiguityReason: hasSoft
-        ? `Soft or tentative timeline phrasing ("${target.matchedText}") needs a concrete calendar launch date.`
-        : `Date cue "${target.matchedText}" detected in Stage 0 offline mode — confirm whether this is a hard deadline.`,
-      isDeliverable: false,
-      verificationBadge: "stage0_lexicon",
-      verificationNote: "Flagged deterministically by Stage 0 Pre-Scanner.",
-      wasDowngraded: false,
-      wasReclassifiedOutOfScope: false,
-      driftedEntities: [],
-    });
+    const clause = rawText.slice(
+      Math.max(0, target.start - 24),
+      Math.min(rawText.length, target.end + 28)
+    );
+    const hasSoft =
+      Boolean(softTimelineHit) ||
+      /\b(?:if\s+possible|maybe|perhaps|ideally|hopefully|could\s+be|might\s+be|not\s+sure|asap|quickly|soon|around)\b/i.test(
+        clause
+      );
+    const isConcreteCalendarDate =
+      Boolean(dateCue) &&
+      /(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{4}|\d{1,2}\/\d{1,2})/i.test(
+        target.matchedText
+      );
+
+    if (isConcreteCalendarDate && !hasSoft) {
+      claims.push({
+        id: `s0-claim-${claimSeq++}`,
+        pillar: "timeline",
+        status: "confirmed",
+        originalProposedStatus: "confirmed",
+        title: `Deadline: ${target.matchedText}`,
+        statement: `Client stated target date "${target.matchedText}".`,
+        sourceQuote: target.matchedText,
+        matchedText: target.matchedText,
+        span: { start: target.start, end: target.end },
+        ambiguityReason: "",
+        isDeliverable: false,
+        verificationBadge: "exact_substring",
+        verificationNote: "Concrete calendar date verified by Stage 0 pre-scanner.",
+        wasDowngraded: false,
+        wasReclassifiedOutOfScope: false,
+        driftedEntities: [],
+      });
+    } else {
+      claims.push({
+        id: `s0-claim-${claimSeq++}`,
+        pillar: "timeline",
+        status: "unclear",
+        originalProposedStatus: "unclear",
+        title: `Tentative timeline: "${target.matchedText}"`,
+        statement: `Client mentioned "${target.matchedText}" without a confirmed hard deadline.`,
+        sourceQuote: target.matchedText,
+        matchedText: target.matchedText,
+        span: { start: target.start, end: target.end },
+        ambiguityReason: `Soft or tentative timeline phrasing ("${target.matchedText}") needs a concrete calendar launch date.`,
+        isDeliverable: false,
+        verificationBadge: "stage0_lexicon",
+        verificationNote: "Flagged deterministically by Stage 0 Pre-Scanner.",
+        wasDowngraded: false,
+        wasReclassifiedOutOfScope: false,
+        driftedEntities: [],
+      });
+    }
   }
 
-  // 4. Budget cues or approximate budget terms -> Unclear Budget
+  // 4. Budget cues: concrete amount WITH currency & NO approximation -> Confirmed; otherwise Unclear
   const budgetCue = stage0.cues.find((c) => c.kind === "budget_cue");
   const approxBudgetHit = stage0.vagueTerms.find(
     (v) => v.category === "approximate_budget"
@@ -671,28 +715,51 @@ export function buildStage0FallbackAnalysis(
   if (budgetCue || approxBudgetHit) {
     const target = budgetCue ?? approxBudgetHit!;
     const missingCurrency = budgetCue && !budgetCue.hasCurrency;
-    claims.push({
-      id: `s0-claim-${claimSeq++}`,
-      pillar: "budget_constraints",
-      status: "unclear",
-      originalProposedStatus: "unclear",
-      title: missingCurrency
-        ? `Budget missing currency: "${target.matchedText}"`
-        : `Approximate budget: "${target.matchedText}"`,
-      statement: `Client mentioned "${target.matchedText}" without a confirmed hard cap and currency.`,
-      sourceQuote: target.matchedText,
-      matchedText: target.matchedText,
-      span: { start: target.start, end: target.end },
-      ambiguityReason: missingCurrency
-        ? `"${target.matchedText}" omits currency and hard cap.`
-        : `"${target.matchedText}" is approximate — confirm hard budget cap and currency.`,
-      isDeliverable: false,
-      verificationBadge: "stage0_lexicon",
-      verificationNote: "Flagged deterministically by Stage 0 Pre-Scanner.",
-      wasDowngraded: false,
-      wasReclassifiedOutOfScope: false,
-      driftedEntities: [],
-    });
+    const isApprox = Boolean(budgetCue?.isApproximate || approxBudgetHit);
+
+    if (budgetCue && budgetCue.hasCurrency && !isApprox) {
+      claims.push({
+        id: `s0-claim-${claimSeq++}`,
+        pillar: "budget_constraints",
+        status: "confirmed",
+        originalProposedStatus: "confirmed",
+        title: `Budget: ${target.matchedText}`,
+        statement: `Client stated budget "${target.matchedText}".`,
+        sourceQuote: target.matchedText,
+        matchedText: target.matchedText,
+        span: { start: target.start, end: target.end },
+        ambiguityReason: "",
+        isDeliverable: false,
+        verificationBadge: "exact_substring",
+        verificationNote: "Explicit budget with currency verified by Stage 0 pre-scanner.",
+        wasDowngraded: false,
+        wasReclassifiedOutOfScope: false,
+        driftedEntities: [],
+      });
+    } else {
+      claims.push({
+        id: `s0-claim-${claimSeq++}`,
+        pillar: "budget_constraints",
+        status: "unclear",
+        originalProposedStatus: "unclear",
+        title: missingCurrency
+          ? `Budget missing currency: "${target.matchedText}"`
+          : `Approximate budget: "${target.matchedText}"`,
+        statement: `Client mentioned "${target.matchedText}" without a confirmed hard cap.`,
+        sourceQuote: target.matchedText,
+        matchedText: target.matchedText,
+        span: { start: target.start, end: target.end },
+        ambiguityReason: missingCurrency
+          ? `"${target.matchedText}" omits currency and hard cap.`
+          : `"${target.matchedText}" is approximate or tentative — confirm hard budget cap.`,
+        isDeliverable: false,
+        verificationBadge: "stage0_lexicon",
+        verificationNote: "Flagged deterministically by Stage 0 Pre-Scanner.",
+        wasDowngraded: false,
+        wasReclassifiedOutOfScope: false,
+        driftedEntities: [],
+      });
+    }
   }
 
   const stage2Stub: Stage2VerificationOutput = {

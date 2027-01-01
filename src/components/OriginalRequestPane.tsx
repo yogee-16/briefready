@@ -421,10 +421,12 @@ export function OriginalRequestPane({
           <Lock className="h-3.5 w-3.5 shrink-0 text-[#475569] mt-0.5" />
           <p>
             <span className="font-semibold text-[#0F172A]">Privacy Notice:</span>{" "}
-            Text is sent ephemerally to Google&apos;s Gemini API (
-            <code className="font-mono text-[11px]">store: false</code>) and is
-            not saved by BriefReady. Remove client phone numbers, NDA terms, or
-            payment details before pasting.
+            Text is sent to Google&apos;s Gemini API (interactions{" "}
+            <code className="font-mono text-[11px]">store: false</code>; Google
+            Free-Tier data-use terms apply — do not paste confidential info,
+            NDAs, phone numbers, or payment details). BriefReady stores nothing
+            on any server; an in-tab draft clears when you close the tab or
+            click Clear.
           </p>
         </div>
       </div>

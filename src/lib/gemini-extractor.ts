@@ -295,10 +295,24 @@ export async function runStage1GeminiExtraction(
 
   let schemaRetryAttempted = false;
   let lastError: unknown = null;
+  const startedAt = Date.now();
+  const TOTAL_BUDGET_MS = 15000;
+  const PER_MODEL_TIMEOUT_MS = 6500;
 
   for (const model of candidates) {
+    const remainingBudget = TOTAL_BUDGET_MS - (Date.now() - startedAt);
+    if (remainingBudget < 2000) {
+      break;
+    }
+    const callTimeout = Math.min(PER_MODEL_TIMEOUT_MS, remainingBudget);
+
     try {
-      const rawJson = await callGeminiStructured(ai, model, basePrompt, 10000);
+      const rawJson = await callGeminiStructured(
+        ai,
+        model,
+        basePrompt,
+        callTimeout
+      );
       const proposal = parseAndValidateModelJson(rawJson);
       return { proposal, modelUsed: model, schemaRetryAttempted };
     } catch (firstErr) {
@@ -315,8 +329,9 @@ export async function runStage1GeminiExtraction(
         continue;
       }
 
-      // Otherwise it's a JSON/Zod schema validation error -> run 1x schema retry on this model
-      if (!schemaRetryAttempted) {
+      // Otherwise it's a JSON/Zod schema validation error -> run 1x schema retry if budget permits
+      const retryBudget = TOTAL_BUDGET_MS - (Date.now() - startedAt);
+      if (!schemaRetryAttempted && retryBudget >= 2500) {
         schemaRetryAttempted = true;
         try {
           const retryPrompt = `${basePrompt}\n\nIMPORTANT: Your previous attempt failed schema validation (${msg}). Return ONLY valid JSON strictly matching the required schema with verbatim sourceQuote strings.`;
@@ -324,7 +339,7 @@ export async function runStage1GeminiExtraction(
             ai,
             model,
             retryPrompt,
-            10000
+            Math.min(PER_MODEL_TIMEOUT_MS, retryBudget)
           );
           const proposal = parseAndValidateModelJson(retryJson);
           return { proposal, modelUsed: model, schemaRetryAttempted };
@@ -335,7 +350,7 @@ export async function runStage1GeminiExtraction(
     }
   }
 
-  throw lastError ?? new Error("All Gemini models failed to respond.");
+  throw lastError ?? new Error("All Gemini models failed to respond within time budget.");
 }
 
 /**
@@ -354,7 +369,7 @@ export async function runConstrainedRepairPass(
   try {
     const ai = new GoogleGenAI({ apiKey });
     const repairPrompt = buildRepairPrompt(rawText, previousProposal, issues);
-    const rawJson = await callGeminiStructured(ai, modelUsed, repairPrompt, 16000);
+    const rawJson = await callGeminiStructured(ai, modelUsed, repairPrompt, 6500);
     return parseAndValidateModelJson(rawJson);
   } catch {
     // If repair fails or times out, Stage 2 deterministically downgrades failed claims cleanly.

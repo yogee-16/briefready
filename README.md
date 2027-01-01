@@ -49,7 +49,7 @@ Open **[http://localhost:3000](http://localhost:3000)** — **no sign-in, no dat
 ## Verification & Testing Commands
 
 ```bash
-npm test         # Runs the 15-scenario golden reliability test suite (Vitest)
+npm test         # Runs the 25-scenario golden reliability test suite (Vitest)
 npm run typecheck # Runs TypeScript strict type checking (tsc --noEmit)
 npm run lint     # Runs ESLint (0 errors, 0 warnings)
 npm run build    # Builds the production Next.js bundle
@@ -64,12 +64,12 @@ npm run build    # Builds the production Next.js bundle
 2. **Interactive Verbatim Request Viewer & Citation Offset Spotlight (`src/components/OriginalRequestPane.tsx`)**
    - Keeps original client wording permanently visible with clickable green (`Confirmed`), slate strikethrough (`Confirmed Out-of-Scope`), and amber dashed (`Unclear / Vague`) phrase highlights, spotlight dimming, exact character span inspector (`chars start–end`), and live 0 ms Stage 0 vague-term chips.
 3. **4-Stage Tool-Verified Propose-and-Critique Pipeline (`src/app/api/analyze/route.ts`)**
-   - **Stage 0 (`src/lib/pre-scanner.ts` + `src/lib/lexicon.ts`):** Pure TypeScript 0 ms pre-scanner checking a curated **68-term Ambiguity Lexicon** (`modern`, `simple`, `ASAP`, `quickly`, `if possible`, `around`, `etc`, etc.) plus date, budget/currency, explicit negation, and prompt-injection cues with exact `[start, end]` offsets.
-   - **Stage 1 (`src/lib/gemini-extractor.ts`):** Calls Google's Gemini API via `@google/genai` (`ai.interactions.create`, `store: false`, `thinking_level: "low"`) using `gemini-3.5-flash-lite` as the low-latency primary model with automatic failover (`gemini-3.8-flash` → `gemini-3.1-flash-lite` → `gemini-4-hydrogen`), `<client_request>...</client_request>` XML prompt-injection isolation, strict JSON Schema structured output, runtime Zod validation, and 1× automatic schema retry.
+   - **Stage 0 (`src/lib/pre-scanner.ts` + `src/lib/lexicon.ts`):** Pure TypeScript 0 ms pre-scanner checking a curated **71-term Ambiguity Lexicon** (`modern`, `simple`, `ASAP`, `quickly`, `if possible`, `only if`, `depending on`, `around`, `etc`, etc.) plus date, budget/currency, explicit negation, and prompt-injection cues with exact `[start, end]` offsets.
+   - **Stage 1 (`src/lib/gemini-extractor.ts`):** Calls Google's Gemini API via `@google/genai` (`ai.interactions.create`, `store: false`, `thinking_level: "low"`) using `gemini-3.5-flash-lite` as the low-latency primary model with a budget-capped failover chain (`6.5 s` per model, `15 s` total Stage 1 cap inside a `30 s` Vercel function timeout in `vercel.json`) across `gemini-3.8-flash` → `gemini-3.1-flash-lite` → `gemini-4-hydrogen`, `<client_request>...</client_request>` XML prompt-injection isolation, strict JSON Schema structured output, runtime Zod validation, and 1× automatic schema retry.
    - **Stage 2 (`src/lib/verifier.ts`):** Deterministic TypeScript verification gate enforcing:
      - **Exact / normalized substring check** (maps quotes back to exact raw character offsets; blocks hallucinated/paraphrased quotes).
-     - **Negation -> Confirmed Out-of-Scope classifier** (catches `"we don't need payments"` / `"no admin panel"` so exclusions never appear in deliverables or follow-up questions).
-     - **Soft modifier & missing-currency downgrader** (downgrades tentative timelines like `"before Jan 20 if possible"` and currency-less/approximate budgets like `"around 25k"` to `Unclear`).
+     - **Negation -> Confirmed Out-of-Scope classifier** (catches `"we don't need payments"` / `"we dont need a blog"` / `"no admin panel"` so exclusions never appear in deliverables or follow-up questions).
+     - **Soft modifier, conditional scope & missing-currency downgrader** (downgrades tentative timelines like `"before Jan 20 if possible"`, conditional clauses like `"only add Stripe if it stays under 25k"`, and currency-less/approximate budgets like `"around 25k"` to `Unclear`).
      - **Entity & Summary-Drift guard** (blocks unquoted third-party tools like `Stripe`, `webhooks`, `WordPress`, `React`, or invented quantities like `5 pages` / `2 weeks`).
      - Up to **1× constrained repair pass** on failing claims, followed by transparent auto-downgrade with auditable badges and an inspectable **Verification Gate Inspector** modal.
    - **Stage 3 (`src/lib/composer.ts`):** Computes the deterministic **7-Pillar Brief Readiness Score** (`Math.round((confirmedPillars / 7) * 100)`), maps non-overlapping highlights, builds the Confirmed-only brief & deliverables checklist, and suppresses redundant follow-up questions about Out-of-Scope items.
@@ -80,7 +80,7 @@ npm run build    # Builds the production Next.js bundle
 6. **Risk-Prioritized Client Questions & 1-Click Multi-Format Copy (`src/components/ClientQuestionsPanel.tsx` + `src/lib/formatters.ts`)**
    - Generates 3–6 concise, jargon-free questions ranked `P0 (Blocker)`, `P1 (Clarification)`, and `P2 (Alignment)` with include/exclude checkboxes, inline editing, custom question entry, and 1-click copy tailored for **WhatsApp**, **Email**, **Markdown**, and **Full Grounded Brief Markdown**.
 7. **Zero-Crash Graceful Degradation**
-   - Empty, too-short, >5,000-char, malformed JSON, XSS, and prompt-injection payloads are validated cleanly. Rapid repeat clicks abort stale requests cleanly. Missing API keys, upstream timeouts, or per-IP rate limits gracefully activate **Stage 0 Deterministic Fallback** instead of crashing.
+   - Empty, too-short, >5,000-char, malformed JSON, XSS, and prompt-injection payloads are validated cleanly. Rapid repeat clicks abort stale requests cleanly. In-tab `sessionStorage` draft recovery protects manual inline edits across accidental page refreshes (auto-cleared when the tab closes or on `Clear`, with zero server storage or cookies). Missing API keys, upstream timeouts, or per-IP rate limits gracefully activate **Stage 0 Deterministic Fallback** instead of crashing.
 
 ---
 
@@ -112,16 +112,16 @@ Split-Pane Interactive UI + 1-Click Copy (WhatsApp · Email · Full Brief Markdo
 
 ## Product Roadmap (Next 3 Priorities)
 
-The next three planned milestones keep BriefReady's deterministic verification gate at the core:
+The next three planned milestones validate real-world fit first, then close the multi-turn kickoff loop while keeping BriefReady's deterministic verification gate at the core:
 
-1. **Client Reply Merge (Diff-Based `To be confirmed` Resolution):** Allow freelancers to paste the client's follow-up WhatsApp/email reply alongside the original brief so BriefReady runs the same Stage 2 citation gate on the reply, automatically promotes newly answered `To be confirmed` fields to `Confirmed` with updated quotes, and highlights what changed. *Why:* Closes the real two-message loop before quoting without forcing clients into external forms.
-2. **Domain Completeness Lenses (Website · Mobile App · Design/Branding):** Add a lightweight project-type selector that refines which sub-checks are flagged under the 7 pillars (e.g., App Store/Play Store account ownership for Mobile Apps vs. domain/SSL handoff for Websites). *Why:* Cuts generic follow-up questions and surfaces domain-specific blind spots that cause real freelance rework.
-3. **Code-Mixed Regional Chat Support (Hinglish / Tanglish) & Clean PDF Sign-Off Export:** Expand the Stage 0 Ambiguity Lexicon and quote normalizer to handle informal Hinglish/Tanglish client messages common among Indian freelancers and SMBs, paired with a one-click print/PDF client sign-off sheet. *Why:* Meets Indian freelancers inside the exact WhatsApp conversations they receive daily.
+1. **External 5-Freelancer Live Usability Study & Benchmark (Weeks 1–3 — Validation Before Expansion):** Run structured side-by-side kickoff trials with 5 independent freelancers and student studio leads comparing manual review vs. BriefReady on real client messages. *Target metrics:* **0%** false confirmed claims, **≥40%** reduction in pre-quote review time, and **≥70%** of generated P0/P1 questions sent without rewrite. *Why first:* Ensures real freelance friction guides what we build next instead of guessing.
+2. **Client Reply Merge (Diff-Based `To be confirmed` Resolution — Months 1–2):** Allow freelancers to paste the client's follow-up WhatsApp/email reply alongside the original brief so Stage 2 verifies new quotes, promotes newly answered `To be confirmed` fields to `Confirmed`, and highlights a clear before/after scope diff. *Why:* Closes the real two-message loop before quoting without forcing clients into external forms.
+3. **Domain Completeness Lenses & Code-Mixed Regional Chat Support (Months 2–4):** Add switchable project-type lenses (*Website*, *Mobile App*, *Design/Branding*, *Video/Content*) refining sub-checks under the 7 pillars, and expand the Stage 0 Ambiguity Lexicon & normalizer for Hinglish/Tanglish informal WhatsApp messages common across Indian SMBs. *Why:* Cuts generic questions and meets real freelancers across verticals inside the exact chats they receive daily.
 
 ---
 
 ## Privacy, Security & Transparent AI Disclosure
 
-- **Ephemeral Client Data:** BriefReady has no login wall and does not store client messages in any database. Text is transmitted strictly server-side from `/api/analyze` to Google's Gemini API with `store: false` so messages are not retained by the Interactions API. An upfront privacy reminder advises users to strip phone numbers, NDA clauses, or payment details before pasting.
+- **Ephemeral Client Data:** BriefReady has no login wall and does not store client messages on any server. Text is transmitted strictly server-side from `/api/analyze` to Google's Gemini API with `store: false` (note that Google's Free-Tier API data-use terms apply if running on a Free-Tier key; an upfront privacy notice advises users not to paste confidential info, NDAs, phone numbers, or payment details). An in-tab browser `sessionStorage` draft protects against accidental page refreshes and clears automatically when the tab closes or on clicking **Clear**.
 - **Runtime AI:** Uses Google's Gemini API (`gemini-3.5-flash-lite` with automatic failover to `gemini-3.8-flash` / `gemini-3.1-flash-lite` / `gemini-4-hydrogen` via `@google/genai`) strictly as an untrusted Stage 1 structured extractor, gated deterministically in TypeScript by Stage 2 before any claim enters the Confirmed Brief.
 - **Development AI Assistance:** AI coding assistance (**Antigravity**) was used to accelerate UI scaffolding, TypeScript boilerplate, test authoring, and debugging; all architecture decisions, verification rules, edge-case testing, and product scope were directed and verified by Yogendra Prasad N.
