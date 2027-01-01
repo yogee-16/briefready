@@ -922,6 +922,16 @@ we dont need a blog or login. launch asap maybe next month??`;
         projectSummaryTitle: "Brochure Site",
         claims: [
           {
+            id: "en-0",
+            pillar: "deliverables",
+            proposedStatus: "confirmed",
+            title: "Brochure site",
+            statement: "Build a brochure site.",
+            sourceQuote: "Build a brochure site.",
+            ambiguityReason: "",
+            isDeliverable: true,
+          },
+          {
             id: "en-1",
             pillar: "features",
             proposedStatus: "confirmed",
@@ -936,15 +946,30 @@ we dont need a blog or login. launch asap maybe next month??`;
       },
       s0En
     );
-    expect(resEn.verifiedClaims[0].status).toBe("confirmed_out_of_scope");
+    expect(
+      resEn.verifiedClaims.find((c) => c.id === "en-0")?.status
+    ).toBe("confirmed");
+    expect(
+      resEn.verifiedClaims.find((c) => c.id === "en-1")?.status
+    ).toBe("confirmed_out_of_scope");
 
-    const rawHi = "Website bana do. Payment gateway nahi chahiye.";
+    const rawHi = "Need a bakery website. Payment gateway nahi chahiye.";
     const s0Hi = runStage0PreScanner(rawHi);
     const resHi = runStage2VerificationGate(
       rawHi,
       {
         projectSummaryTitle: "Website",
         claims: [
+          {
+            id: "hi-0",
+            pillar: "deliverables",
+            proposedStatus: "confirmed",
+            title: "Bakery website",
+            statement: "Need a bakery website.",
+            sourceQuote: "Need a bakery website.",
+            ambiguityReason: "",
+            isDeliverable: true,
+          },
           {
             id: "hi-1",
             pillar: "features",
@@ -960,7 +985,12 @@ we dont need a blog or login. launch asap maybe next month??`;
       },
       s0Hi
     );
-    expect(resHi.verifiedClaims[0].status).toBe("confirmed_out_of_scope");
+    expect(
+      resHi.verifiedClaims.find((c) => c.id === "hi-0")?.status
+    ).toBe("confirmed");
+    expect(
+      resHi.verifiedClaims.find((c) => c.id === "hi-1")?.status
+    ).toBe("confirmed_out_of_scope");
   });
 
   it("Scenario 23: Epistemic Uncertainty ('Budget could be 25000 INR, not sure yet.') -> downgraded to Unclear", () => {

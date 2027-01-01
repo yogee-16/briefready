@@ -428,21 +428,33 @@ function getLocalClauseParts(
   rawText: string,
   span: { start: number; end: number }
 ): { beforeClause: string; afterClause: string; fullClause: string } {
-  const beforeRaw = rawText.slice(Math.max(0, span.start - 48), span.start);
-  let lastPivotEnd = 0;
-  const pivotGlobal = new RegExp(CLAUSE_CONTRAST_PIVOT_REGEX.source, "gi");
-  let pm: RegExpExecArray | null;
-  while ((pm = pivotGlobal.exec(beforeRaw)) !== null) {
-    lastPivotEnd = pm.index + pm[0].length;
-  }
-  const beforeClause = beforeRaw.slice(lastPivotEnd);
-
-  const afterRaw = rawText.slice(span.end, Math.min(rawText.length, span.end + 48));
-  const afterPivotIdx = afterRaw.search(CLAUSE_CONTRAST_PIVOT_REGEX);
-  const afterClause =
-    afterPivotIdx >= 0 ? afterRaw.slice(0, afterPivotIdx) : afterRaw;
-
   const quote = rawText.slice(span.start, span.end);
+  const startsWithBoundary = /^\s*[.!?\n,;]/.test(quote);
+  const endsWithBoundary = /[.!?\n,;]\s*$/.test(quote);
+
+  let beforeClause = "";
+  if (!startsWithBoundary) {
+    const beforeRaw = rawText.slice(Math.max(0, span.start - 48), span.start);
+    let lastPivotEnd = 0;
+    const pivotGlobal = new RegExp(CLAUSE_CONTRAST_PIVOT_REGEX.source, "gi");
+    let pm: RegExpExecArray | null;
+    while ((pm = pivotGlobal.exec(beforeRaw)) !== null) {
+      lastPivotEnd = pm.index + pm[0].length;
+    }
+    beforeClause = beforeRaw.slice(lastPivotEnd);
+  }
+
+  let afterClause = "";
+  if (!endsWithBoundary) {
+    const afterRaw = rawText.slice(
+      span.end,
+      Math.min(rawText.length, span.end + 48)
+    );
+    const afterPivotIdx = afterRaw.search(CLAUSE_CONTRAST_PIVOT_REGEX);
+    afterClause =
+      afterPivotIdx >= 0 ? afterRaw.slice(0, afterPivotIdx) : afterRaw;
+  }
+
   return {
     beforeClause,
     afterClause,
@@ -480,27 +492,41 @@ function getSentenceWindow(
   rawText: string,
   span: { start: number; end: number }
 ): string {
+  const quote = rawText.slice(span.start, span.end);
   const before = rawText.slice(0, span.start);
   const after = rawText.slice(span.end);
 
-  const startBreak = Math.max(
-    before.lastIndexOf("."),
-    before.lastIndexOf("!"),
-    before.lastIndexOf("?"),
-    before.lastIndexOf("\n")
-  );
-  const sentenceStart = startBreak >= 0 ? startBreak + 1 : 0;
+  const sentenceStart = /^\s*[.!?\n]/.test(quote)
+    ? span.start
+    : Math.max(
+        before.lastIndexOf("."),
+        before.lastIndexOf("!"),
+        before.lastIndexOf("?"),
+        before.lastIndexOf("\n")
+      ) >= 0
+      ? Math.max(
+          before.lastIndexOf("."),
+          before.lastIndexOf("!"),
+          before.lastIndexOf("?"),
+          before.lastIndexOf("\n")
+        ) + 1
+      : 0;
 
-  const afterBreaks = [
-    after.indexOf("."),
-    after.indexOf("!"),
-    after.indexOf("?"),
-    after.indexOf("\n"),
-  ].filter((idx) => idx >= 0);
-  const sentenceEnd =
-    afterBreaks.length > 0
-      ? span.end + Math.min(...afterBreaks)
-      : rawText.length;
+  let sentenceEnd = rawText.length;
+  if (/[.!?\n]\s*$/.test(quote)) {
+    sentenceEnd = span.end;
+  } else {
+    const afterBreaks = [
+      after.indexOf("."),
+      after.indexOf("!"),
+      after.indexOf("?"),
+      after.indexOf("\n"),
+    ].filter((idx) => idx >= 0);
+    sentenceEnd =
+      afterBreaks.length > 0
+        ? span.end + Math.min(...afterBreaks)
+        : rawText.length;
+  }
 
   return rawText.slice(sentenceStart, sentenceEnd);
 }
