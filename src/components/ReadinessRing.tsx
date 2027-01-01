@@ -22,17 +22,17 @@ export function ReadinessRing({
 
   const strokeColor =
     clamped >= 70
-      ? "stroke-emerald-500"
+      ? "#10B981"
       : clamped >= 40
-      ? "stroke-amber-500"
-      : "stroke-rose-500";
+      ? "#F59E0B"
+      : "#EF4444";
 
   const textColor =
     clamped >= 70
-      ? "text-emerald-700"
+      ? "text-[#065F46]"
       : clamped >= 40
-      ? "text-amber-700"
-      : "text-rose-700";
+      ? "text-[#92400E]"
+      : "text-[#991B1B]";
 
   return (
     <div
@@ -53,19 +53,20 @@ export function ReadinessRing({
             cy={size / 2}
             r={radius}
             fill="none"
+            stroke="#E2E8F0"
             strokeWidth={strokeWidth}
-            className="stroke-slate-200"
           />
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="none"
+            stroke={strokeColor}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
-            className={cn(strokeColor, "transition-all duration-500 ease-out")}
+            className="transition-all duration-500 ease-out"
           />
         </svg>
         <span
@@ -78,12 +79,12 @@ export function ReadinessRing({
         </span>
       </div>
       <div className="leading-tight">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">
           Brief Readiness
         </div>
-        <div className="text-xs font-extrabold text-slate-900 tabular-nums">
+        <div className="text-xs font-extrabold text-[#0F172A] tabular-nums">
           {confirmedCount}/7{" "}
-          <span className="font-medium text-slate-500">pillars locked</span>
+          <span className="font-medium text-[#475569]">pillars locked</span>
         </div>
       </div>
     </div>

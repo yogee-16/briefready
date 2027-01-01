@@ -47,15 +47,15 @@ const PRIORITY_STYLE: Record<
   { badge: string; label: string }
 > = {
   P0: {
-    badge: "bg-rose-100 text-rose-800 border-rose-200",
+    badge: "bg-[#FEF2F2] text-[#991B1B] border-[#EF4444]/50",
     label: "P0 · Blocker",
   },
   P1: {
-    badge: "bg-amber-100 text-amber-900 border-amber-200",
+    badge: "bg-[#FFFBEB] text-[#92400E] border-[#F59E0B]/55",
     label: "P1 · Clarification",
   },
   P2: {
-    badge: "bg-indigo-100 text-indigo-800 border-indigo-200",
+    badge: "bg-[#EEF2FF] text-[#4F46E5] border-[#4F46E5]/30",
     label: "P2 · Alignment",
   },
 };
@@ -77,7 +77,6 @@ export function ClientQuestionsPanel({
   const [newQuestionText, setNewQuestionText] = useState("");
   const [newPriority, setNewPriority] = useState<QuestionPriority>("P1");
 
-  // Track pillars the freelancer manually resolved in Tab 2
   const manuallyResolvedPillars = useMemo(() => {
     const resolved = new Set<string>();
     for (const f of briefFields) {
@@ -144,19 +143,19 @@ export function ClientQuestionsPanel({
   return (
     <div className="flex flex-col gap-4 animate-fade-up">
       {/* 1. PRIORITIZED QUESTION EDITOR */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+      <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-[#0F172A]">
               Prioritized Client Follow-Up Questions
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#475569]">
               {includedCount} of {questions.length} selected · Short,
               jargon-free questions ranked by scope risk (P0 → P2).
             </p>
           </div>
           {result.metrics.suppressedOutOfScopeQuestions > 0 && (
-            <span className="rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+            <span className="rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569]">
               {result.metrics.suppressedOutOfScopeQuestions} excluded-topic Q
               suppressed
             </span>
@@ -165,7 +164,7 @@ export function ClientQuestionsPanel({
 
         <div className="p-4 space-y-2.5">
           {questions.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-emerald-200 bg-emerald-50/50 p-3 text-xs text-emerald-900">
+            <div className="rounded-lg border border-dashed border-[#10B981]/50 bg-[#ECFDF5] p-3 text-xs text-[#065F46]">
               No unresolved kickoff questions! Add a custom question below if
               you want to double-check anything with the client.
             </div>
@@ -182,8 +181,8 @@ export function ClientQuestionsPanel({
                     className={cn(
                       "rounded-xl border p-3 transition",
                       q.included
-                        ? "border-slate-200 bg-white"
-                        : "border-slate-200/70 bg-slate-50 opacity-65"
+                        ? "border-[#E2E8F0] bg-[#FFFFFF]"
+                        : "border-[#E2E8F0] bg-[#F8FAFC] opacity-65"
                     )}
                   >
                     {isEditing ? (
@@ -193,13 +192,13 @@ export function ClientQuestionsPanel({
                           onChange={(e) => setEditDraft(e.target.value)}
                           rows={2}
                           autoFocus
-                          className="w-full rounded-lg border border-indigo-300 bg-white p-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                          className="w-full rounded-lg border border-[#4F46E5] bg-[#FFFFFF] p-2 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20"
                         />
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => commitEdit(q.id)}
-                            className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                            className="rounded-lg bg-[#4F46E5] px-3 py-1 text-xs font-semibold text-[#FFFFFF] hover:bg-[#4338CA] cursor-pointer"
                           >
                             Save
                           </button>
@@ -209,7 +208,7 @@ export function ClientQuestionsPanel({
                               setEditingId(null);
                               setEditDraft("");
                             }}
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                            className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC] cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -225,12 +224,12 @@ export function ClientQuestionsPanel({
                               ? `Exclude question: ${q.question}`
                               : `Include question: ${q.question}`
                           }
-                          className="mt-0.5 text-indigo-600 hover:text-indigo-800 cursor-pointer shrink-0"
+                          className="mt-0.5 text-[#4F46E5] hover:text-[#4338CA] cursor-pointer shrink-0"
                         >
                           {q.included ? (
                             <CheckSquare className="h-4 w-4" />
                           ) : (
-                            <Square className="h-4 w-4 text-slate-400" />
+                            <Square className="h-4 w-4 text-[#94A3B8]" />
                           )}
                         </button>
 
@@ -244,26 +243,26 @@ export function ClientQuestionsPanel({
                             >
                               {style.label}
                             </span>
-                            <span className="text-[11px] font-medium text-slate-500">
+                            <span className="text-[11px] font-medium text-[#475569]">
                               {PILLAR_METADATA[q.pillar].shortLabel}
                             </span>
                             {isResolvedInBrief && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                                <CheckCircle2 className="h-2.5 w-2.5" />
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/50 px-2 py-0.5 text-[10px] font-bold text-[#065F46]">
+                                <CheckCircle2 className="h-2.5 w-2.5 text-[#10B981]" />
                                 Resolved in Brief
                               </span>
                             )}
                             {q.relatedQuote && (
-                              <span className="text-[11px] font-mono text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5">
+                              <span className="text-[11px] font-mono text-[#92400E] bg-[#FFFBEB] border border-[#F59E0B]/45 rounded px-1.5 py-0.5">
                                 &ldquo;{q.relatedQuote}&rdquo;
                               </span>
                             )}
                           </div>
-                          <p className="text-xs font-semibold text-slate-900 leading-relaxed">
+                          <p className="text-xs font-semibold text-[#0F172A] leading-relaxed">
                             {q.question}
                           </p>
                           {q.whyItMatters && (
-                            <p className="mt-0.5 text-[11px] text-slate-500">
+                            <p className="mt-0.5 text-[11px] text-[#475569]">
                               Why it matters: {q.whyItMatters}
                             </p>
                           )}
@@ -277,7 +276,7 @@ export function ClientQuestionsPanel({
                               setEditDraft(q.question);
                             }}
                             aria-label="Edit question"
-                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                            className="rounded p-1 text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -285,7 +284,7 @@ export function ClientQuestionsPanel({
                             type="button"
                             onClick={() => onDeleteQuestion(q.id)}
                             aria-label="Delete question"
-                            className="rounded p-1 text-slate-400 hover:bg-rose-100 hover:text-rose-700 cursor-pointer"
+                            className="rounded p-1 text-[#475569] hover:bg-[#FEF2F2] hover:text-[#EF4444] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -306,7 +305,7 @@ export function ClientQuestionsPanel({
                 setNewPriority(e.target.value as QuestionPriority)
               }
               aria-label="Question priority"
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-400 focus:outline-none"
+              className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
             >
               <option value="P0">P0</option>
               <option value="P1">P1</option>
@@ -317,7 +316,7 @@ export function ClientQuestionsPanel({
               value={newQuestionText}
               onChange={(e) => setNewQuestionText(e.target.value)}
               placeholder="Add a custom client question..."
-              className="flex-1 min-w-[180px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="flex-1 min-w-[180px] rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#475569]/65 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15"
             />
             <button
               type="submit"
@@ -325,8 +324,8 @@ export function ClientQuestionsPanel({
               className={cn(
                 "inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
                 newQuestionText.trim()
-                  ? "bg-slate-900 text-white hover:bg-slate-800 cursor-pointer"
-                  : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                  ? "bg-[#4F46E5] text-[#FFFFFF] hover:bg-[#4338CA] cursor-pointer"
+                  : "bg-[#F1F5F9] text-[#94A3B8] cursor-not-allowed"
               )}
             >
               <Plus className="h-3.5 w-3.5" />
@@ -337,16 +336,12 @@ export function ClientQuestionsPanel({
       </div>
 
       {/* 2. LIVE COPY-READY MESSAGE PREVIEW (WHATSAPP / EMAIL / MARKDOWN) */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
+      <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5">
           <div className="flex items-center gap-1" role="tablist">
             {(
               [
-                {
-                  id: "whatsapp",
-                  label: "WhatsApp",
-                  icon: MessageSquare,
-                },
+                { id: "whatsapp", label: "WhatsApp", icon: MessageSquare },
                 { id: "email", label: "Email", icon: Mail },
                 { id: "markdown", label: "Markdown", icon: FileText },
               ] as const
@@ -362,8 +357,8 @@ export function ClientQuestionsPanel({
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer",
                     format === tab.id
-                      ? "bg-slate-900 text-white shadow-xs"
-                      : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                      ? "bg-[#4F46E5] text-[#FFFFFF] shadow-2xs"
+                      : "text-[#475569] hover:bg-[#E2E8F0]/60 hover:text-[#0F172A]"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -376,7 +371,7 @@ export function ClientQuestionsPanel({
           <button
             type="button"
             onClick={() => onCopyFormatted(`preview_${format}`, formattedPreview)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#059669] transition cursor-pointer"
           >
             {copiedKey === `preview_${format}` ? (
               <>
@@ -397,7 +392,7 @@ export function ClientQuestionsPanel({
           </button>
         </div>
 
-        <pre className="p-4 text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words font-sans bg-slate-50/40 max-h-[260px] overflow-y-auto">
+        <pre className="p-4 text-xs leading-relaxed text-[#0F172A] whitespace-pre-wrap break-words font-sans bg-[#F8FAFC]/60 max-h-[260px] overflow-y-auto">
           {formattedPreview}
         </pre>
       </div>

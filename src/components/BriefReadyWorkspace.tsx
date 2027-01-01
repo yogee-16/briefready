@@ -101,7 +101,6 @@ export function BriefReadyWorkspace() {
   const abortRef = useRef<AbortController | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Escape clears active highlight spotlight when modal isn't open
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !gateModalMode && activeClaimId) {
@@ -257,13 +256,11 @@ export function BriefReadyWorkspace() {
       setIsEditingInput(false);
       setActiveTab("audit");
     } else {
-      // Missing pillar -> jump straight to Editable Brief so freelancer can fill or inspect TBC
       setActiveClaimId(null);
       setActiveTab("brief");
     }
   };
 
-  // Inline Brief & Checklist Handlers
   const handleUpdateBriefField = (
     id: string,
     value: string,
@@ -331,7 +328,6 @@ export function BriefReadyWorkspace() {
     ]);
   };
 
-  // Question Handlers
   const handleToggleQuestion = (id: string) => {
     setQuestions((prev) =>
       prev.map((q) => (q.id === id ? { ...q, included: !q.included } : q))
@@ -356,7 +352,7 @@ export function BriefReadyWorkspace() {
         priority,
         pillar: "features",
         question: nextText,
-        whyItMatters: "Added manually by freelancer.",
+        whyItMatters: "Added manually.",
         included: true,
         isCustom: true,
       },
@@ -413,20 +409,20 @@ export function BriefReadyWorkspace() {
   return (
     <>
       <div className="min-h-screen flex flex-col workspace-canvas no-print">
-        {/* Top Obsidian Command Header */}
-        <header className="sticky top-0 z-30 border-b border-slate-800/90 obsidian-header text-white shadow-md">
+        {/* Crisp Pure White Top Navigation Bar (#FFFFFF surface, #E2E8F0 border, #4F46E5 accent) */}
+        <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-[#FFFFFF]/95 backdrop-blur-sm">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 border border-indigo-400/35 shadow-inner">
-                <ShieldCheck className="h-4 w-4 text-indigo-300" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4F46E5] shadow-xs">
+                <ShieldCheck className="h-4 w-4 text-[#FFFFFF]" />
               </div>
               <div>
                 <div className="flex items-baseline gap-2.5">
                   <h1 className="text-lg font-extrabold tracking-tight leading-none">
-                    <span className="text-white">Brief</span>
-                    <span className="text-indigo-400">Ready</span>
+                    <span className="text-[#0F172A]">Brief</span>
+                    <span className="text-[#4F46E5]">Ready</span>
                   </h1>
-                  <span className="hidden md:inline text-xs font-medium text-slate-400">
+                  <span className="hidden md:inline text-xs font-medium text-[#475569]">
                     Evidence-Grounded Project Brief Reviewer &amp; Scope Linter
                   </span>
                 </div>
@@ -437,9 +433,9 @@ export function BriefReadyWorkspace() {
               <button
                 type="button"
                 onClick={() => setGateModalMode("diagnostics")}
-                className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/35 bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 hover:text-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#4F46E5]/30 bg-[#EEF2FF] px-3 py-1 text-xs font-semibold text-[#4F46E5] hover:bg-[#E0E7FF] transition cursor-pointer"
               >
-                <FlaskConical className="h-3.5 w-3.5 text-indigo-300" />
+                <FlaskConical className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Guardrails</span>
                 <span className="sm:hidden">Checks</span>
               </button>
@@ -448,17 +444,17 @@ export function BriefReadyWorkspace() {
                 <button
                   type="button"
                   onClick={() => setGateModalMode("trace")}
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/90 px-3 py-1 text-xs font-medium text-slate-200 hover:border-emerald-400/60 hover:text-white transition cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/45 bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#065F46] hover:border-[#10B981] transition cursor-pointer"
                 >
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
                   {result.metrics.mode === "gemini_verified"
                     ? "Stage 2 Gate Verified"
                     : "Stage 0 Fallback"}
                 </button>
               )}
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#475569]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
                 No Sign-In Required
               </span>
             </div>
@@ -466,11 +462,11 @@ export function BriefReadyWorkspace() {
         </header>
 
         {/* Preset & Readiness Control Ribbon */}
-        <div className="border-b border-slate-200/90 bg-white/95 backdrop-blur-xs">
+        <div className="border-b border-[#E2E8F0] bg-[#FFFFFF]">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             {/* Try Sample Presets */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
                 Try Sample:
               </span>
               {DEMO_PRESETS.map((preset) => {
@@ -485,13 +481,13 @@ export function BriefReadyWorkspace() {
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer",
                       isActive
-                        ? "border-indigo-600 bg-indigo-50 text-indigo-800 shadow-2xs"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100",
+                        ? "border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]"
+                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#CBD5E1] hover:bg-[#F1F5F9]",
                       isLoading && "opacity-60 cursor-wait"
                     )}
                   >
                     <span>{preset.label}</span>
-                    <span className="text-[10px] font-normal text-slate-400">
+                    <span className="text-[10px] font-normal text-[#475569]">
                       {preset.channel}
                     </span>
                   </button>
@@ -506,12 +502,12 @@ export function BriefReadyWorkspace() {
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition cursor-pointer",
                   activePresetId === "injection-demo"
-                    ? "border-indigo-500 bg-indigo-50 text-indigo-800"
-                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100",
+                    ? "border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]",
                   isLoading && "opacity-60 cursor-wait"
                 )}
               >
-                <ShieldAlert className="h-3 w-3 text-slate-500" />
+                <ShieldAlert className="h-3 w-3 text-[#475569]" />
                 Security Sample
               </button>
 
@@ -519,7 +515,7 @@ export function BriefReadyWorkspace() {
                 <button
                   type="button"
                   onClick={handleResetWorkspace}
-                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Clear
@@ -540,10 +536,10 @@ export function BriefReadyWorkspace() {
                     onClick={() => void runAnalysis(text)}
                     disabled={isLoading || !text.trim()}
                     className={cn(
-                      "inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition",
+                      "inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] shadow-xs transition",
                       isLoading
-                        ? "bg-indigo-400 cursor-wait"
-                        : "bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
+                        ? "bg-[#4F46E5]/65 cursor-wait"
+                        : "bg-[#4F46E5] hover:bg-[#4338CA] cursor-pointer"
                     )}
                   >
                     <RefreshCw
@@ -553,9 +549,9 @@ export function BriefReadyWorkspace() {
                   </button>
                 </>
               ) : (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-[#475569]">
                   Audits all 7 kickoff pillars with{" "}
-                  <strong className="text-slate-800">
+                  <strong className="text-[#0F172A]">
                     0 silent assumptions
                   </strong>
                 </span>
@@ -595,17 +591,16 @@ export function BriefReadyWorkspace() {
             {/* RIGHT PANE: Radar + 3-Tab Audit, Brief & Checklist, Client Questions (7 cols) */}
             <div className="lg:col-span-7 flex flex-col gap-4">
               {isLoading && !result ? (
-                /* Clean Animated Pipeline Loading State */
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+                <div className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-xs space-y-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5]">
                       <Sparkles className="h-5 w-5 animate-pulse" />
                     </div>
                     <div>
-                      <h2 className="text-sm font-bold text-slate-900">
+                      <h2 className="text-sm font-bold text-[#0F172A]">
                         Running 4-Stage Verification Pipeline...
                       </h2>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#475569]">
                         Isolating client wording in XML, extracting 7 pillars,
                         and verifying every quote verbatim in TypeScript.
                       </p>
@@ -619,7 +614,7 @@ export function BriefReadyWorkspace() {
                     ].map((step) => (
                       <div
                         key={step}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-medium text-slate-700 animate-pulse"
+                        className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs font-medium text-[#475569] animate-pulse"
                       >
                         {step}
                       </div>
@@ -627,30 +622,28 @@ export function BriefReadyWorkspace() {
                   </div>
                 </div>
               ) : !result ? (
-                /* Executive Cold-Start Onboarding State (Never a Blank Screen!) */
+                /* Clean Cold-Start Onboarding State */
                 <section
                   aria-label="Getting started with BriefReady"
-                  className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-5"
+                  className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-xs space-y-5"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="max-w-xl">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 mb-2">
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        Pre-Kickoff Clarification Gate
-                      </span>
-                      <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
-                        Turn messy client messages into citation-verified briefs
-                        — with zero guesswork.
-                      </h2>
-                      <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                        Paste any WhatsApp message, DM, or email on the left (or
-                        click a sample below). BriefReady verifies every claim
-                        against exact client wording, catches explicit
-                        exclusions, locks gaps as{" "}
-                        <span className="tbc-chip">To be confirmed</span>, and
-                        drafts copy-ready client questions.
-                      </p>
-                    </div>
+                  <div className="max-w-xl">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] border border-[#4F46E5]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#4F46E5] mb-2">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Pre-Kickoff Clarification Gate
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight leading-snug">
+                      Turn messy client messages into citation-verified briefs —
+                      with zero guesswork.
+                    </h2>
+                    <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">
+                      Paste any WhatsApp message, DM, or email on the left (or
+                      click a sample below). BriefReady verifies every claim
+                      against exact client wording, catches explicit exclusions,
+                      locks gaps as{" "}
+                      <span className="tbc-chip">To be confirmed</span>, and
+                      drafts copy-ready client questions.
+                    </p>
                   </div>
 
                   {/* Quick-Start Sample Cards */}
@@ -660,22 +653,22 @@ export function BriefReadyWorkspace() {
                         key={preset.id}
                         type="button"
                         onClick={() => handleLoadPreset(preset)}
-                        className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-left hover:border-indigo-400 hover:bg-indigo-50/40 hover:shadow-xs transition cursor-pointer"
+                        className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left hover:border-[#4F46E5] hover:bg-[#EEF2FF]/45 hover:shadow-xs transition cursor-pointer"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-1">
-                            <span className="text-xs font-bold text-slate-900 group-hover:text-indigo-800">
+                            <span className="text-xs font-bold text-[#0F172A] group-hover:text-[#4F46E5]">
                               {preset.label}
                             </span>
-                            <span className="rounded bg-white border border-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                            <span className="rounded bg-[#FFFFFF] border border-[#E2E8F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#475569]">
                               {preset.channel}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 leading-snug">
+                          <p className="text-[11px] text-[#475569] leading-snug">
                             {preset.shortNote}
                           </p>
                         </div>
-                        <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 group-hover:translate-x-0.5 transition">
+                        <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-[#4F46E5] group-hover:translate-x-0.5 transition">
                           Run instant audit
                           <ArrowRight className="h-3 w-3" />
                         </span>
@@ -685,33 +678,33 @@ export function BriefReadyWorkspace() {
 
                   {/* Typical AI Summary vs. BriefReady Citation Gate */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-800 mb-1.5">
-                        <XCircle className="h-3.5 w-3.5 text-rose-500" />
+                    <div className="rounded-xl border border-[#EF4444]/45 bg-[#FEF2F2] p-3.5">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#991B1B] mb-1.5">
+                        <XCircle className="h-3.5 w-3.5 text-[#EF4444]" />
                         Typical AI Brief Summary
                       </div>
-                      <p className="text-xs text-rose-950/85 leading-relaxed">
+                      <p className="text-xs text-[#475569] leading-relaxed">
                         Silently fills gaps with &ldquo;5 responsive pages,
                         2-week timeline, Stripe integration&rdquo; as facts,
                         misreads <em>&ldquo;don&apos;t need payments&rdquo;</em>
                         , and invents arbitrary completion scores.
                       </p>
                     </div>
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
+                    <div className="rounded-xl border border-[#10B981]/50 bg-[#ECFDF5] p-3.5">
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900">
-                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#065F46]">
+                          <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
                           BriefReady Citation Gate
                         </span>
                         <button
                           type="button"
                           onClick={() => setGateModalMode("diagnostics")}
-                          className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline underline-offset-2 cursor-pointer"
+                          className="text-[11px] font-bold text-[#4F46E5] hover:text-[#4338CA] underline underline-offset-2 cursor-pointer"
                         >
                           View diagnostics →
                         </button>
                       </div>
-                      <p className="text-xs text-emerald-950/90 leading-relaxed">
+                      <p className="text-xs text-[#0F172A] leading-relaxed">
                         Deterministic TypeScript verifies every quote verbatim,
                         blocks unquoted tools/numbers, locks exclusions as{" "}
                         <strong>Out-of-Scope</strong>, and keeps gaps{" "}
@@ -721,8 +714,8 @@ export function BriefReadyWorkspace() {
                   </div>
 
                   {/* The 7 Canonical Kickoff Pillars Checked */}
-                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
-                    <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-600 mb-3">
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                    <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#475569] mb-3">
                       7 Canonical Kickoff Pillars Checked Automatically
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -731,16 +724,16 @@ export function BriefReadyWorkspace() {
                         return (
                           <div
                             key={key}
-                            className="flex items-start gap-2 rounded-lg border border-slate-200/80 bg-white px-3 py-2"
+                            className="flex items-start gap-2 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2"
                           >
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-mono font-bold text-slate-700">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-[10px] font-mono font-bold text-[#4F46E5]">
                               0{meta.index}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-900">
+                              <p className="text-xs font-bold text-[#0F172A]">
                                 {meta.label}
                               </p>
-                              <p className="text-[11px] text-slate-500 leading-snug">
+                              <p className="text-[11px] text-[#475569] leading-snug">
                                 {meta.description}
                               </p>
                             </div>
@@ -751,9 +744,8 @@ export function BriefReadyWorkspace() {
                   </div>
                 </section>
               ) : (
-                /* ACTIVE AUDIT RESULTS: 7-Pillar Radar + 3 Tabs + Quick-Copy Bar */
+                /* ACTIVE AUDIT RESULTS */
                 <div className="flex flex-col gap-4">
-                  {/* Interactive 7-Pillar Kickoff Audit Radar */}
                   <PillarStatusStrip
                     pillars={result.pillars}
                     briefFields={briefFields}
@@ -763,13 +755,13 @@ export function BriefReadyWorkspace() {
 
                   <section
                     aria-label="Audit and Brief Output"
-                    className="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden"
+                    className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-xs overflow-hidden"
                   >
                     {/* 3-Tab Navigation Header */}
                     <div
                       role="tablist"
                       aria-label="BriefReady output views"
-                      className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 bg-slate-50/80 p-2.5"
+                      className="flex flex-wrap items-center gap-1.5 border-b border-[#E2E8F0] bg-[#F8FAFC] p-2.5"
                     >
                       <button
                         type="button"
@@ -779,8 +771,8 @@ export function BriefReadyWorkspace() {
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer",
                           activeTab === "audit"
-                            ? "bg-slate-900 text-white shadow-xs"
-                            : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                            ? "bg-[#4F46E5] text-[#FFFFFF] shadow-xs"
+                            : "bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#0F172A] hover:bg-[#F1F5F9]"
                         )}
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -797,8 +789,8 @@ export function BriefReadyWorkspace() {
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer",
                           activeTab === "brief"
-                            ? "bg-slate-900 text-white shadow-xs"
-                            : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                            ? "bg-[#4F46E5] text-[#FFFFFF] shadow-xs"
+                            : "bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#0F172A] hover:bg-[#F1F5F9]"
                         )}
                       >
                         <ClipboardCheck className="h-3.5 w-3.5" />
@@ -813,8 +805,8 @@ export function BriefReadyWorkspace() {
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer",
                           activeTab === "questions"
-                            ? "bg-slate-900 text-white shadow-xs"
-                            : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                            ? "bg-[#4F46E5] text-[#FFFFFF] shadow-xs"
+                            : "bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#0F172A] hover:bg-[#F1F5F9]"
                         )}
                       >
                         <MessageSquare className="h-3.5 w-3.5" />
@@ -826,7 +818,7 @@ export function BriefReadyWorkspace() {
                     {/* Active Tab Content */}
                     <div className="p-4">
                       {isLoading && (
-                        <div className="mb-3 flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800">
+                        <div className="mb-3 flex items-center gap-2 rounded-lg border border-[#4F46E5]/30 bg-[#EEF2FF] px-3 py-2 text-xs font-semibold text-[#4F46E5]">
                           <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                           Re-running 4-stage audit on updated text...
                         </div>
@@ -875,20 +867,20 @@ export function BriefReadyWorkspace() {
                     </div>
                   </section>
 
-                  {/* Persistent Bottom Preview & 1-Click Multi-Format Copy / Print Bar */}
+                  {/* Persistent Bottom Preview & 1-Click Export Bar */}
                   <section
                     aria-label="Quick Copy Actions"
-                    className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                    className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
                         Editable Brief Preview &amp; 1-Click Export
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={handleQuickCopyWhatsApp}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#059669] transition cursor-pointer"
                         >
                           {copiedKey === "quick_wa" ? (
                             <>
@@ -906,7 +898,7 @@ export function BriefReadyWorkspace() {
                         <button
                           type="button"
                           onClick={handleQuickCopyEmail}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#4338CA] transition cursor-pointer"
                         >
                           {copiedKey === "quick_email" ? (
                             <>
@@ -924,11 +916,11 @@ export function BriefReadyWorkspace() {
                         <button
                           type="button"
                           onClick={handleQuickCopyBriefMd}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#1E293B] transition cursor-pointer"
                         >
                           {copiedKey === "brief_md" ? (
                             <>
-                              <Check className="h-3.5 w-3.5 text-emerald-400" />
+                              <Check className="h-3.5 w-3.5 text-[#10B981]" />
                               Copied Brief MD
                             </>
                           ) : (
@@ -942,26 +934,26 @@ export function BriefReadyWorkspace() {
                         <button
                           type="button"
                           onClick={handlePrintBrief}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition cursor-pointer"
                         >
-                          <Printer className="h-3.5 w-3.5" />
+                          <Printer className="h-3.5 w-3.5 text-[#475569]" />
                           PDF Brief
                         </button>
                       </div>
                     </div>
 
                     {/* Compact Live Summary Strip */}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-700">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#475569]">
                       {briefFields.slice(0, 4).map((field) => (
                         <span
                           key={`strip-${field.id}`}
                           className="inline-flex items-center gap-1.5"
                         >
-                          <strong className="text-slate-900">
+                          <strong className="text-[#0F172A]">
                             {PILLAR_METADATA[field.pillar].shortLabel}:
                           </strong>
                           {field.status === "confirmed" ? (
-                            <span className="truncate max-w-[200px] text-slate-700">
+                            <span className="truncate max-w-[200px] text-[#475569]">
                               {field.value}
                             </span>
                           ) : (
@@ -977,18 +969,18 @@ export function BriefReadyWorkspace() {
           </div>
         </main>
 
-        {/* Subtle Product Footer */}
-        <footer className="border-t border-slate-200/80 bg-white/95 mt-auto">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-slate-500 sm:px-6">
+        {/* Clean Product Footer */}
+        <footer className="border-t border-[#E2E8F0] bg-[#FFFFFF] mt-auto">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-[#475569] sm:px-6">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-700">BriefReady</span>
+              <span className="font-semibold text-[#0F172A]">BriefReady</span>
               <span>·</span>
               <span>
                 Evidence-grounded scope review for freelancers &amp; studios
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+              <AlertTriangle className="h-3.5 w-3.5 text-[#F59E0B]" />
               <span>
                 Decision-support tool only — review &amp; edit drafts before
                 sending to clients.
@@ -1010,7 +1002,7 @@ export function BriefReadyWorkspace() {
         />
       )}
 
-      {/* Inspectable 4-Stage Verification Gate & Live Stress-Test Modal */}
+      {/* Verification Engine & Guardrail Diagnostics Modal */}
       {gateModalMode && (
         <PipelineTraceModal
           result={result}

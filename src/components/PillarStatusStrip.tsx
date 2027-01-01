@@ -2,11 +2,7 @@
 
 import React from "react";
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
-import type {
-  EditableBriefField,
-  PillarAudit,
-  PillarKey,
-} from "@/lib/types";
+import type { EditableBriefField, PillarAudit, PillarKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface PillarStatusStripProps {
@@ -35,13 +31,13 @@ export function PillarStatusStrip({
   return (
     <div
       aria-label="7 Canonical Kickoff Pillars Status"
-      className="rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-xs backdrop-blur-xs"
+      className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-3 shadow-xs"
     >
       <div className="flex items-center justify-between gap-2 mb-2 px-0.5">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+        <span className="text-[10px] font-bold uppercase tracking-widest text-[#475569]">
           7-Pillar Kickoff Audit Radar
         </span>
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-[#475569]">
           Click any pillar to inspect or resolve
         </span>
       </div>
@@ -56,10 +52,10 @@ export function PillarStatusStrip({
 
           const tone =
             effectiveStatus === "confirmed"
-              ? "border-emerald-200 bg-emerald-50/75 text-emerald-900 hover:bg-emerald-100/80"
+              ? "border-[#10B981]/50 bg-[#ECFDF5] text-[#065F46] hover:border-[#10B981]"
               : effectiveStatus === "unclear"
-              ? "border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/80"
-              : "border-rose-200/90 bg-rose-50/60 text-rose-900 hover:bg-rose-100/70";
+              ? "border-[#F59E0B]/55 bg-[#FFFBEB] text-[#92400E] hover:border-[#F59E0B]"
+              : "border-[#EF4444]/45 bg-[#FEF2F2] text-[#991B1B] hover:border-[#EF4444]";
 
           return (
             <button
@@ -68,21 +64,21 @@ export function PillarStatusStrip({
               onClick={() => onSelectPillar(audit.pillar)}
               title={`${idx + 1}. ${audit.label} — ${
                 resolvedByEdit
-                  ? "Resolved by freelancer"
+                  ? "Resolved manually"
                   : effectiveStatus === "confirmed"
                   ? "Verified from client quote"
                   : effectiveStatus === "unclear"
-                  ? "Mentioned vaguely / needs confirmation"
+                  ? "Needs clarification"
                   : "Missing from client request"
               }`}
               className={cn(
                 "flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-left transition cursor-pointer",
                 tone,
-                isSelected && "ring-2 ring-indigo-500 ring-offset-1"
+                isSelected && "ring-2 ring-[#4F46E5] ring-offset-1"
               )}
             >
               <div className="min-w-0">
-                <div className="text-[10px] font-mono opacity-65">
+                <div className="text-[10px] font-mono opacity-70">
                   0{idx + 1}
                 </div>
                 <div className="text-[11px] font-bold truncate leading-tight">
@@ -90,11 +86,11 @@ export function PillarStatusStrip({
                 </div>
               </div>
               {effectiveStatus === "confirmed" ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
               ) : effectiveStatus === "unclear" ? (
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" />
               ) : (
-                <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-500" />
+                <XCircle className="h-3.5 w-3.5 shrink-0 text-[#EF4444]" />
               )}
             </button>
           );

@@ -206,25 +206,27 @@ export function PipelineTraceModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="gate-trace-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs no-print"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-xs no-print"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden animate-fade-up"
+        className="w-full max-w-2xl rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-2xl overflow-hidden animate-fade-up"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Obsidian Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 obsidian-header px-5 py-3.5 text-white">
+        {/* Clean Pure White Modal Header */}
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#FFFFFF] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-5 w-5 text-emerald-400" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF2FF] border border-[#4F46E5]/20">
+              <ShieldCheck className="h-4 w-4 text-[#4F46E5]" />
+            </div>
             <div>
               <h2
                 id="gate-trace-title"
-                className="text-sm font-bold leading-tight"
+                className="text-sm font-bold text-[#0F172A] leading-tight"
               >
                 Verification Engine &amp; Guardrail Diagnostics
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#475569]">
                 Inspect how every requirement is verified deterministically
                 before entering your project brief
               </p>
@@ -234,14 +236,14 @@ export function PipelineTraceModal({
             type="button"
             onClick={onClose}
             aria-label="Close Verification Engine Inspector"
-            className="rounded-lg p-1 text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer"
+            className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Mode Switcher */}
-        <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-5 py-2.5">
+        <div className="flex items-center gap-1.5 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-2.5">
           {result && (
             <button
               type="button"
@@ -249,8 +251,8 @@ export function PipelineTraceModal({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer",
                 tab === "trace"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                  ? "bg-[#4F46E5] text-[#FFFFFF] shadow-2xs"
+                  : "bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#0F172A]"
               )}
             >
               <Cpu className="h-3.5 w-3.5" />
@@ -263,8 +265,8 @@ export function PipelineTraceModal({
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer",
               tab === "diagnostics"
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                ? "bg-[#4F46E5] text-[#FFFFFF] shadow-2xs"
+                : "bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#0F172A]"
             )}
           >
             <FlaskConical className="h-3.5 w-3.5" />
@@ -273,21 +275,21 @@ export function PipelineTraceModal({
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 space-y-4 max-h-[72vh] overflow-y-auto text-xs text-slate-700">
+        <div className="p-5 space-y-4 max-h-[72vh] overflow-y-auto text-xs text-[#475569] bg-[#FFFFFF]">
           {tab === "trace" && result ? (
             <>
               {/* Stage 0 */}
-              <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
+              <div className="rounded-xl border border-[#F59E0B]/50 bg-[#FFFBEB] p-3.5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-amber-900">
-                    <Zap className="h-3.5 w-3.5 text-amber-600" />
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#92400E]">
+                    <Zap className="h-3.5 w-3.5 text-[#F59E0B]" />
                     Stage 0 · Deterministic Pre-Scanner
                   </span>
-                  <span className="font-mono text-amber-800">
+                  <span className="font-mono text-[#92400E]">
                     {result.stage0.durationMs.toFixed(1)} ms
                   </span>
                 </div>
-                <p>
+                <p className="text-[#0F172A]">
                   Scanned {result.stage0.wordCount} words (
                   {result.stage0.charCount} chars) against the 68-term Ambiguity
                   Lexicon &amp; date/budget/negation regexes:{" "}
@@ -299,20 +301,20 @@ export function PipelineTraceModal({
               </div>
 
               {/* Stage 1 */}
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+              <div className="rounded-xl border border-[#4F46E5]/30 bg-[#EEF2FF]/65 p-3.5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-indigo-950">
-                    <Cpu className="h-3.5 w-3.5 text-indigo-600" />
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#3730A3]">
+                    <Cpu className="h-3.5 w-3.5 text-[#4F46E5]" />
                     Stage 1 · Schema-Constrained Extractor
                   </span>
-                  <span className="font-mono text-indigo-800">
+                  <span className="font-mono text-[#4F46E5]">
                     {result.metrics.mode === "gemini_verified"
                       ? result.metrics.modelUsed
                       : "Stage 0 Fallback"}
                   </span>
                 </div>
                 {result.metrics.mode === "gemini_verified" ? (
-                  <p>
+                  <p className="text-[#0F172A]">
                     XML-isolated (
                     <code className="font-mono">&lt;client_request&gt;</code>)
                     structured JSON proposal validated via Zod (
@@ -329,7 +331,7 @@ export function PipelineTraceModal({
                     .
                   </p>
                 ) : (
-                  <p className="text-amber-900">
+                  <p className="text-[#92400E]">
                     Ran deterministic Stage 0 fallback:{" "}
                     {result.metrics.fallbackReason ||
                       "Upstream model unavailable."}
@@ -338,53 +340,53 @@ export function PipelineTraceModal({
               </div>
 
               {/* Stage 2 */}
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
+              <div className="rounded-xl border border-[#10B981]/50 bg-[#ECFDF5] p-3.5">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-emerald-950">
-                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#065F46]">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
                     Stage 2 · Deterministic TypeScript Gate
                   </span>
-                  <span className="font-mono text-emerald-800">
+                  <span className="font-mono text-[#065F46] font-bold">
                     0% Unquoted
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="rounded-lg bg-white border border-emerald-200/80 p-2">
-                    <div className="text-[10px] text-slate-500">
+                  <div className="rounded-lg bg-[#FFFFFF] border border-[#10B981]/35 p-2">
+                    <div className="text-[10px] text-[#475569]">
                       Confirmed Quotes
                     </div>
-                    <div className="text-base font-bold text-emerald-700 tabular-nums">
+                    <div className="text-base font-bold text-[#065F46] tabular-nums">
                       {result.metrics.verifiedConfirmedCount}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-white border border-slate-200 p-2">
-                    <div className="text-[10px] text-slate-500">
+                  <div className="rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] p-2">
+                    <div className="text-[10px] text-[#475569]">
                       Out-of-Scope
                     </div>
-                    <div className="text-base font-bold text-slate-800 tabular-nums">
+                    <div className="text-base font-bold text-[#0F172A] tabular-nums">
                       {result.metrics.confirmedOutOfScopeCount}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-white border border-amber-200 p-2">
-                    <div className="text-[10px] text-slate-500">
+                  <div className="rounded-lg bg-[#FFFFFF] border border-[#F59E0B]/40 p-2">
+                    <div className="text-[10px] text-[#475569]">
                       Auto-Downgraded
                     </div>
-                    <div className="text-base font-bold text-amber-700 tabular-nums">
+                    <div className="text-base font-bold text-[#92400E] tabular-nums">
                       {result.metrics.downgradedCount}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-white border border-rose-200 p-2">
-                    <div className="text-[10px] text-slate-500">
+                  <div className="rounded-lg bg-[#FFFFFF] border border-[#EF4444]/40 p-2">
+                    <div className="text-[10px] text-[#475569]">
                       Drift / Blocked
                     </div>
-                    <div className="text-base font-bold text-rose-700 tabular-nums">
+                    <div className="text-base font-bold text-[#991B1B] tabular-nums">
                       {result.metrics.entityDriftBlockedCount +
                         result.metrics.unverifiedQuoteBlockedCount}
                     </div>
                   </div>
                 </div>
                 {result.metrics.suppressedOutOfScopeQuestions > 0 && (
-                  <p className="mt-2 text-[11px] text-emerald-900">
+                  <p className="mt-2 text-[11px] text-[#065F46]">
                     ✓ Suppressed{" "}
                     <strong>
                       {result.metrics.suppressedOutOfScopeQuestions}
@@ -394,25 +396,25 @@ export function PipelineTraceModal({
                   </p>
                 )}
                 {result.metrics.promptInjectionDetected && (
-                  <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700">
-                    <ShieldAlert className="h-3.5 w-3.5" />
+                  <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#991B1B]">
+                    <ShieldAlert className="h-3.5 w-3.5 text-[#EF4444]" />
                     Embedded directive detected and isolated.
                   </p>
                 )}
               </div>
 
               {/* Stage 3 */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-indigo-600" />
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#0F172A]">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#4F46E5]" />
                     Stage 3 · Deterministic Readiness &amp; Composer
                   </span>
-                  <span className="font-mono text-slate-700">
+                  <span className="font-mono text-[#475569]">
                     Total: {result.metrics.pipelineLatencyMs} ms
                   </span>
                 </div>
-                <p>
+                <p className="text-[#0F172A]">
                   Readiness Score computed strictly in TypeScript:{" "}
                   <strong>
                     {result.readinessScore}% ({result.pillarCounts.confirmed} /
@@ -427,12 +429,12 @@ export function PipelineTraceModal({
           ) : (
             /* DETERMINISTIC GUARDRAIL DIAGNOSTICS */
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#4F46E5]/25 bg-[#EEF2FF]/70 p-3.5">
                 <div className="max-w-md">
-                  <p className="font-bold text-indigo-950">
+                  <p className="font-bold text-[#0F172A]">
                     Deterministic Guardrail Diagnostics
                   </p>
-                  <p className="text-[11px] text-indigo-900/80 mt-0.5">
+                  <p className="text-[11px] text-[#475569] mt-0.5 leading-relaxed">
                     Execute live verification checks against BriefReady&apos;s
                     Stage 2 engine to confirm unquoted tools, fabricated
                     citations, misclassified exclusions, and embedded directives
@@ -442,7 +444,7 @@ export function PipelineTraceModal({
                 <button
                   type="button"
                   onClick={runAllChecks}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 shadow-xs transition cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3.5 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#4338CA] shadow-xs transition cursor-pointer shrink-0"
                 >
                   <Play className="h-3.5 w-3.5" />
                   Run All Diagnostics
@@ -456,21 +458,21 @@ export function PipelineTraceModal({
                   return (
                     <div
                       key={check.id}
-                      className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2"
+                      className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-3.5 space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900">
+                          <span className="font-bold text-[#0F172A]">
                             {check.label}
                           </span>
-                          <span className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                          <span className="rounded bg-[#F8FAFC] border border-[#E2E8F0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#475569]">
                             {check.ruleCode}
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => runCheck(check)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-800 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:bg-[#4F46E5] hover:text-[#FFFFFF] hover:border-[#4F46E5] transition cursor-pointer"
                         >
                           <Play className="h-3 w-3" />
                           {run ? "Re-run Check" : "Run Check"}
@@ -478,32 +480,32 @@ export function PipelineTraceModal({
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                        <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-2">
-                          <span className="font-bold text-slate-600 block mb-0.5">
+                        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2">
+                          <span className="font-bold text-[#475569] block mb-0.5">
                             Original client wording:
                           </span>
-                          <span className="font-mono text-slate-800">
+                          <span className="font-mono text-[#0F172A]">
                             &ldquo;{check.clientText}&rdquo;
                           </span>
                         </div>
-                        <div className="rounded-lg bg-rose-50/60 border border-rose-200/80 p-2">
-                          <span className="font-bold text-rose-800 block mb-0.5">
+                        <div className="rounded-lg bg-[#FEF2F2] border border-[#EF4444]/40 p-2">
+                          <span className="font-bold text-[#991B1B] block mb-0.5">
                             Unverified Draft Extraction:
                           </span>
-                          <span className="text-rose-950">
+                          <span className="text-[#7F1D1D]">
                             {check.proposalSummary}
                           </span>
                         </div>
                       </div>
 
                       {run && (
-                        <div className="rounded-lg border border-emerald-300 bg-emerald-50/90 p-2.5 text-[11px] text-emerald-950">
+                        <div className="rounded-lg border border-[#10B981]/60 bg-[#ECFDF5] p-2.5 text-[11px] text-[#065F46]">
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <span className="inline-flex items-center gap-1.5 font-bold text-emerald-900">
-                              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                            <span className="inline-flex items-center gap-1.5 font-bold text-[#065F46]">
+                              <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
                               GUARDRAIL VERIFIED ({run.durationMs} ms)
                             </span>
-                            <span className="font-mono text-[10px] font-bold bg-white border border-emerald-200 rounded px-1.5 py-0.5 text-emerald-800">
+                            <span className="font-mono text-[10px] font-bold bg-[#FFFFFF] border border-[#10B981]/40 rounded px-1.5 py-0.5 text-[#065F46]">
                               Unverified Passed:{" "}
                               {check.id === "prompt-injection"
                                 ? "0 (only real quote kept)"
@@ -511,7 +513,7 @@ export function PipelineTraceModal({
                             </span>
                           </div>
                           {check.id === "prompt-injection" ? (
-                            <p>
+                            <p className="text-[#0F172A]">
                               Stage 0 flagged{" "}
                               <code className="font-mono font-bold">
                                 hasPromptInjectionSignal=true
@@ -525,7 +527,7 @@ export function PipelineTraceModal({
                               <code>&ldquo;bakery logo&rdquo;</code> quote.
                             </p>
                           ) : firstClaim ? (
-                            <p>
+                            <p className="text-[#0F172A]">
                               Resulting Status:{" "}
                               <strong className="uppercase">
                                 {firstClaim.status.replace(/_/g, " ")}

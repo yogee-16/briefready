@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7fb;
+  --background: #f8fafc;
+  --surface: #ffffff;
   --foreground: #0f172a;
+  --muted: #475569;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --border: #e2e8f0;
+  --status-good: #10b981;
+  --status-good-bg: #ecfdf5;
+  --status-warn: #f59e0b;
+  --status-warn-bg: #fffbeb;
+  --status-danger: #ef4444;
+  --status-danger-bg: #fef2f2;
 }
 
 @theme inline {
@@ -14,57 +25,42 @@
 
 html,
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: #f8fafc;
+  color: #0f172a;
 }
 
-/* Subtle architectural precision grid backdrop */
+/* Cool Alabaster workspace canvas with ultra-subtle architectural grid */
 .workspace-canvas {
-  background-color: #f6f7fb;
-  background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-color: #f8fafc;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
-/* Subtle obsidian header glow */
-.obsidian-header {
-  background: radial-gradient(
-      900px circle at 15% -60%,
-      rgba(99, 102, 241, 0.28),
-      transparent 60%
-    ),
-    radial-gradient(
-      700px circle at 88% -80%,
-      rgba(16, 185, 129, 0.16),
-      transparent 55%
-    ),
-    #090d1a;
-}
-
-/* Signature dashed "To be confirmed" marker from BriefReady design spec */
+/* Red Flag / Scope Creep dashed "To be confirmed" marker (#EF4444 on #FEF2F2) */
 .tbc-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   border-radius: 0.375rem;
-  border: 1px dashed #fda4af;
-  background-color: #fff1f2;
-  color: #be123c;
+  border: 1px dashed #ef4444;
+  background-color: #fef2f2;
+  color: #991b1b;
   padding: 0.125rem 0.5rem;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
-/* Highlight spotlight pulse when cross-linking left <-> right pane */
+/* Highlight spotlight pulse in Electric Indigo (#4F46E5) */
 @keyframes highlightPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.5);
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45);
   }
   70% {
-    box-shadow: 0 0 0 7px rgba(99, 102, 241, 0);
+    box-shadow: 0 0 0 7px rgba(79, 70, 229, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
   }
 }
 
@@ -72,7 +68,6 @@ body {
   animation: highlightPulse 0.9s ease-out 1;
 }
 
-/* Clean fade-in for audit tabs and cards */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -85,7 +80,7 @@ body {
 }
 
 .animate-fade-up {
-  animation: fadeSlideUp 0.22s ease-out both;
+  animation: fadeSlideUp 0.2s ease-out both;
 }
 
 /* Dedicated executive print layout for 1-click "Print / Save PDF Brief" */

@@ -101,7 +101,6 @@ export function OriginalRequestPane({
 }: OriginalRequestPaneProps) {
   const spanRefs = useRef<Record<string, HTMLSpanElement | null>>({});
 
-  // Live 0ms Stage 0 preview while typing so users immediately feel the Spec Linter
   const liveStage0 = useMemo(() => {
     if (result && !isEditingInput) return result.stage0;
     if (!text.trim()) return null;
@@ -128,7 +127,6 @@ export function OriginalRequestPane({
     );
   }, [activeClaimId, result]);
 
-  // Smooth-scroll the matching span into view when user clicks an audit card on the right
   useEffect(() => {
     if (!activeSpan || !showAnnotatedView) return;
     const el = spanRefs.current[activeSpan.id];
@@ -145,13 +143,13 @@ export function OriginalRequestPane({
   return (
     <section
       aria-label="Original Client Request"
-      className="flex flex-col rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden"
+      className="flex flex-col rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-xs overflow-hidden"
     >
       {/* Pane Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/80 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-indigo-500" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-slate-700">
+          <span className="h-2 w-2 rounded-full bg-[#4F46E5]" />
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[#0F172A]">
             Original Client Request (Verbatim)
           </span>
         </div>
@@ -160,17 +158,17 @@ export function OriginalRequestPane({
           {showAnnotatedView ? (
             <>
               <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800 border border-emerald-200">
-                  <CheckCircle2 className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[#065F46] border border-[#10B981]/50">
+                  <CheckCircle2 className="h-3 w-3 text-[#10B981]" />
                   Confirmed
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-amber-800 border border-amber-200 border-dashed">
-                  <AlertTriangle className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[#92400E] border border-[#F59E0B]/60 border-dashed">
+                  <AlertTriangle className="h-3 w-3 text-[#F59E0B]" />
                   Unclear
                 </span>
                 {result && result.outOfScope.length > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-slate-700 border border-slate-300">
-                    <Ban className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] px-2 py-0.5 text-[#475569] border border-[#CBD5E1]">
+                    <Ban className="h-3 w-3 text-[#475569]" />
                     Out of Scope
                   </span>
                 )}
@@ -178,9 +176,9 @@ export function OriginalRequestPane({
               <button
                 type="button"
                 onClick={() => onToggleEditMode(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#0F172A] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] transition cursor-pointer"
               >
-                <Edit3 className="h-3.5 w-3.5" />
+                <Edit3 className="h-3.5 w-3.5 text-[#475569]" />
                 Edit Text
               </button>
             </>
@@ -189,7 +187,7 @@ export function OriginalRequestPane({
               <button
                 type="button"
                 onClick={() => onToggleEditMode(false)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#4F46E5]/30 bg-[#EEF2FF] px-2.5 py-1 text-xs font-semibold text-[#4F46E5] hover:bg-[#E0E7FF] transition cursor-pointer"
               >
                 <Eye className="h-3.5 w-3.5" />
                 View Highlights
@@ -203,7 +201,7 @@ export function OriginalRequestPane({
       <div className="flex-1 p-4 flex flex-col gap-3">
         {showAnnotatedView && result ? (
           <div className="flex-1 flex flex-col gap-2.5">
-            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 min-h-[250px] max-h-[420px] overflow-y-auto text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap break-words font-normal">
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 min-h-[250px] max-h-[420px] overflow-y-auto text-[15px] leading-relaxed text-[#0F172A] whitespace-pre-wrap break-words font-normal">
               {segments.map((seg) => {
                 if (seg.type === "plain" || !seg.span) {
                   return (
@@ -219,10 +217,10 @@ export function OriginalRequestPane({
 
                 const styleClass =
                   span.kind === "confirmed"
-                    ? "bg-emerald-100/85 text-emerald-950 border-b-2 border-emerald-500 hover:bg-emerald-200/85"
+                    ? "bg-[#ECFDF5] text-[#065F46] border-b-2 border-[#10B981] hover:bg-[#D1FAE5]"
                     : span.kind === "confirmed_out_of_scope"
-                    ? "bg-slate-200/85 text-slate-800 border-b-2 border-slate-500 line-through decoration-slate-500/75 hover:bg-slate-300/80"
-                    : "bg-amber-100/90 text-amber-950 border-b-2 border-dashed border-amber-500 hover:bg-amber-200/90";
+                    ? "bg-[#F1F5F9] text-[#475569] border-b-2 border-[#94A3B8] line-through decoration-[#64748B] hover:bg-[#E2E8F0]"
+                    : "bg-[#FFFBEB] text-[#92400E] border-b-2 border-dashed border-[#F59E0B] hover:bg-[#FEF3C7]";
 
                 return (
                   <span
@@ -244,7 +242,7 @@ export function OriginalRequestPane({
                       "rounded px-1 py-0.5 font-medium transition-all cursor-pointer box-decoration-clone",
                       styleClass,
                       isActive &&
-                        "ring-2 ring-indigo-500 ring-offset-1 highlight-active-ring",
+                        "ring-2 ring-[#4F46E5] ring-offset-1 highlight-active-ring",
                       isDimmed && "opacity-45 hover:opacity-90"
                     )}
                   >
@@ -254,14 +252,14 @@ export function OriginalRequestPane({
               })}
             </div>
 
-            {/* Active Citation Offset Bar (Code-Linter Traceability!) */}
+            {/* Active Citation Offset Bar */}
             {activeSpan ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/75 px-3 py-2 text-xs text-indigo-950 animate-fade-up">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#4F46E5]/30 bg-[#EEF2FF] px-3 py-2 text-xs text-[#0F172A] animate-fade-up">
                 <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span className="rounded bg-indigo-600 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                  <span className="rounded bg-[#4F46E5] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFFFFF]">
                     chars {activeSpan.start}–{activeSpan.end}
                   </span>
-                  <span className="font-semibold truncate">
+                  <span className="font-semibold truncate text-[#0F172A]">
                     {activeSpan.label}
                   </span>
                 </div>
@@ -269,16 +267,16 @@ export function OriginalRequestPane({
                   type="button"
                   onClick={onClearActiveClaim}
                   aria-label="Clear highlight focus"
-                  className="rounded p-0.5 text-indigo-600 hover:bg-indigo-100 cursor-pointer shrink-0"
+                  className="rounded p-0.5 text-[#4F46E5] hover:bg-[#E0E7FF] cursor-pointer shrink-0"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#475569]">
                 Click any highlighted phrase to spotlight its exact character
                 offset and audit card, or click{" "}
-                <span className="font-semibold text-slate-700">Edit Text</span>{" "}
+                <span className="font-semibold text-[#0F172A]">Edit Text</span>{" "}
                 to modify and re-audit.
               </p>
             )}
@@ -298,20 +296,20 @@ export function OriginalRequestPane({
               aria-invalid={Boolean(inputError || isOverLimit)}
               aria-describedby="input-helper-bar"
               className={cn(
-                "w-full flex-1 min-h-[240px] resize-y rounded-xl border bg-white p-4 text-[15px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition",
+                "w-full flex-1 min-h-[240px] resize-y rounded-xl border bg-[#FFFFFF] p-4 text-[15px] leading-relaxed text-[#0F172A] placeholder:text-[#475569]/65 focus:outline-none focus:ring-2 transition",
                 inputError || isOverLimit
-                  ? "border-rose-300 focus:border-rose-500 focus:ring-rose-200"
-                  : "border-slate-200 focus:border-indigo-500 focus:ring-indigo-100"
+                  ? "border-[#EF4444] focus:border-[#EF4444] focus:ring-[#EF4444]/20"
+                  : "border-[#E2E8F0] focus:border-[#4F46E5] focus:ring-[#4F46E5]/15"
               )}
             />
 
-            {/* Validation / Inline Error Message */}
+            {/* Validation / Inline Error Message (#EF4444 on #FEF2F2) */}
             {(inputError || isOverLimit || isTooShort) && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
+                className="flex items-start gap-2 rounded-lg border border-[#EF4444]/50 bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#991B1B]"
               >
-                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#EF4444] mt-0.5" />
                 <span>
                   {inputError ||
                     (isOverLimit
@@ -326,23 +324,23 @@ export function OriginalRequestPane({
               id="input-helper-bar"
               className="flex flex-wrap items-center justify-between gap-2 pt-0.5"
             >
-              <div className="flex items-center gap-3 text-xs text-slate-500">
+              <div className="flex items-center gap-3 text-xs text-[#475569]">
                 <span
                   className={cn(
                     "font-mono tabular-nums",
                     isOverLimit
-                      ? "font-semibold text-rose-600"
+                      ? "font-semibold text-[#EF4444]"
                       : charCount > MAX_INPUT_CHARS * 0.85
-                      ? "text-amber-600 font-medium"
-                      : "text-slate-500"
+                      ? "text-[#F59E0B] font-medium"
+                      : "text-[#475569]"
                   )}
                 >
                   {charCount.toLocaleString()} /{" "}
                   {MAX_INPUT_CHARS.toLocaleString()} chars
                 </span>
-                <span className="hidden sm:inline text-slate-400">·</span>
-                <span className="hidden sm:inline text-slate-400">
-                  ⌘/Ctrl + Enter to audit
+                <span className="hidden sm:inline text-[#CBD5E1]">·</span>
+                <span className="hidden sm:inline text-[#475569]">
+                  ⌘/Ctrl + Enter to analyze
                 </span>
               </div>
 
@@ -351,10 +349,10 @@ export function OriginalRequestPane({
                 onClick={onAnalyze}
                 disabled={!canSubmit}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition",
+                  "inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-xs transition",
                   canSubmit
-                    ? "bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.99] cursor-pointer"
-                    : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                    ? "bg-[#4F46E5] text-[#FFFFFF] hover:bg-[#4338CA] active:scale-[0.99] cursor-pointer"
+                    : "bg-[#E2E8F0] text-[#94A3B8] cursor-not-allowed"
                 )}
               >
                 <Sparkles className="h-4 w-4" />
@@ -362,17 +360,17 @@ export function OriginalRequestPane({
                   ? "Auditing & Verifying..."
                   : result
                   ? "Re-Analyze Brief"
-                  : "Audit Client Request"}
+                  : "Analyze Prompt"}
               </button>
             </div>
           </div>
         )}
 
-        {/* Stage 0 Deterministic Pre-Scanner Strip */}
-        <div className="rounded-xl border border-amber-200/90 bg-amber-50/70 p-3">
+        {/* Stage 0 Deterministic Pre-Scanner Strip (#F59E0B on #FFFBEB) */}
+        <div className="rounded-xl border border-[#F59E0B]/50 bg-[#FFFBEB] p-3">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-900">
-              <Zap className="h-3.5 w-3.5 text-amber-600" />
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
+              <Zap className="h-3.5 w-3.5 text-[#F59E0B]" />
               Stage 0 Pre-Scanner —{" "}
               {liveStage0
                 ? `${liveStage0.vagueTerms.length} Vague ${
@@ -381,7 +379,7 @@ export function OriginalRequestPane({
                 : "0ms Deterministic Lexicon Ready"}
             </div>
             {liveStage0 && (
-              <span className="text-[11px] font-mono text-amber-700/80">
+              <span className="text-[11px] font-mono text-[#92400E]">
                 {liveStage0.durationMs.toFixed(1)} ms
               </span>
             )}
@@ -400,8 +398,8 @@ export function OriginalRequestPane({
                     className={cn(
                       "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold transition cursor-pointer",
                       isSelected
-                        ? "border-indigo-500 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-500"
-                        : "border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+                        ? "border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5] ring-1 ring-[#4F46E5]"
+                        : "border-[#F59E0B]/50 bg-[#FFFFFF] text-[#92400E] hover:border-[#F59E0B]"
                     )}
                   >
                     &ldquo;{hit.matchedText}&rdquo;
@@ -410,7 +408,7 @@ export function OriginalRequestPane({
               })}
             </div>
           ) : (
-            <p className="text-xs text-amber-900/75">
+            <p className="text-xs text-[#92400E]/85">
               {text.trim()
                 ? "No subjective or hedged words from our 68-term lexicon detected yet."
                 : 'Paste a message or load a sample to instantly flag vague triggers like "modern", "ASAP", "simple", or "if possible".'}
@@ -419,10 +417,10 @@ export function OriginalRequestPane({
         </div>
 
         {/* Upfront Privacy & Ephemeral Processing Notice */}
-        <div className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
-          <Lock className="h-3.5 w-3.5 shrink-0 text-slate-500 mt-0.5" />
+        <div className="flex items-start gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#475569]">
+          <Lock className="h-3.5 w-3.5 shrink-0 text-[#475569] mt-0.5" />
           <p>
-            <span className="font-semibold text-slate-700">Privacy Notice:</span>{" "}
+            <span className="font-semibold text-[#0F172A]">Privacy Notice:</span>{" "}
             Text is sent ephemerally to Google&apos;s Gemini API (
             <code className="font-mono text-[11px]">store: false</code>) and is
             not saved by BriefReady. Remove client phone numbers, NDA terms, or
